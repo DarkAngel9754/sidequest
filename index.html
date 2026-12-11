@@ -778,7 +778,7 @@ document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;if(ev.target
 document.addEventListener('change',ev=>{const t=ev.target;
  if(t.id==='impf'&&t.files&&t.files[0]){readImport(t.files[0]);t.value='';return}
  if((t.dataset.ch==='rtime'||t.dataset.ch==='etime')&&t.value){P().remind={...P().remind,[t.dataset.ch==='rtime'?'time':'err']:t.value};saveP();render();return}
- if(t.dataset.ch==='start'&&t.value){const p=P(),v=t.value;if(v!==p.start){p.chapter=1;p.chapAt=null;p.cut=null;p.finalTest=null}p.start=v;if(v>today())p.last={str:v,sta:v,flx:v};if(p.decayed<v&&v<=today())p.decayed=v;p.fumble=null;saveP();render();return}
+ if(t.dataset.ch==='start'&&t.value){const p=P(),v=t.value;if(v!==p.start){p.chapter=1;p.chapAt=null;p.cut=null;p.finalTest=null;p.legend=0}p.start=v;if(v>today())p.last={str:v,sta:v,flx:v};if(p.decayed<v&&v<=today())p.decayed=v;p.fumble=null;saveP();render();return}
  const x=S.errands[t.dataset.id];if(!x)return;
  if(t.dataset.ch==='edue'&&t.value){x.due=t.value;put(x);render()}
  if(t.dataset.ch==='erec'){x.rec=t.value;put(x);render()}});
