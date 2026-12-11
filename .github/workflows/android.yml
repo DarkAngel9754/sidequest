@@ -1,0 +1,72 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main, 'claude/project-thread-rf9aq3']
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor
+        run: npm ci --no-audit --no-fund
+
+      - name: Copy the web app in
+        run: bash android-app/prepare-www.sh
+
+      - name: Make the Android project
+        run: |
+          npx cap add android
+          bash android-app/patch-android.sh ${{ github.run_number }}
+          npx cap sync android
+
+      - name: Build the signed APK
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon assembleRelease \
+            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/android-app/side-hustle.jks \
+            -Pandroid.injected.signing.store.password=sidehustle \
+            -Pandroid.injected.signing.key.alias=sidehustle \
+            -Pandroid.injected.signing.key.password=sidehustle
+          cp app/build/outputs/apk/release/app-release.apk $GITHUB_WORKSPACE/side-hustle.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: side-hustle-apk
+          path: side-hustle.apk
+
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=${{ github.run_number }}
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            gh release create "app-$N" side-hustle.apk --target "$GITHUB_SHA" --latest \
+              --title "Side Hustle app, build $N" \
+              --notes "Tap side-hustle.apk below to download it on your phone, then open it to install or update. Your progress stays when you update."
+          else
+            gh release delete test-build --yes --cleanup-tag || true
+            gh release create test-build side-hustle.apk --target "$GITHUB_SHA" --prerelease \
+              --title "Side Hustle app, test build $N" \
+              --notes "Test build from the work-in-progress branch."
+          fi

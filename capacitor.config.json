@@ -1,0 +1,9 @@
+{
+  "appId": "app.sidehustle.tracker",
+  "appName": "Side Hustle",
+  "webDir": "www",
+  "android": { "backgroundColor": "#160c1b" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#ff5f8f" }
+  }
+}
