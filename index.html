@@ -108,7 +108,25 @@ input[type=text],input[type=date],select{font:16px Rubik,sans-serif;min-height:4
 .rest .btn.alt{color:#fff;border-color:#5a3050}
 .how{margin:8px 0}.how summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:40px;display:flex;align-items:center}.how ul{margin:4px 0 8px;padding-left:20px}.how li{margin:2px 0}.how b{display:block;margin-top:6px;font-size:14px}.how p b{display:inline}
 .sync{font-size:13px;color:var(--mut)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn.gold{background:var(--gold);color:#2a0b1e}
+.card.boss{border:2px solid var(--gold)}
+.chaps{display:flex;gap:6px;margin:10px 0 4px}.chaps span{flex:1;display:flex;align-items:center;justify-content:center;gap:2px;height:34px;border-radius:10px;background:var(--line);font-weight:800;color:var(--mut)}
+.chaps span.won{background:var(--teal);color:var(--onteal)}.chaps span.now{background:var(--pink);color:#fff}.chaps svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:3}
+details.more summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:40px;display:flex;align-items:center}
+input[type=time]{font:16px Rubik,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--pan);color:var(--ink);padding:8px 12px;width:100%}
+.ban.news .head{font:400 22px/1.15 Anton,Impact,sans-serif;letter-spacing:.3px;color:#fff;margin:8px 0 0}
+.paper{width:min(520px,100%);background:#f6efe3;color:#1d1410;border-radius:6px;padding:18px 18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:left}
+.paper .mast{border-bottom:3px double #1d1410;padding-bottom:6px;text-align:center}.paper .mast .disp{font-size:34px}.paper .mast small{display:block;font-size:12px;color:#6b5a4c}
+.paper h1{font:400 clamp(26px,7vw,36px)/1.05 Anton,Impact,sans-serif;margin:12px 0 8px}
+.paper .sub{font-weight:700;margin:4px 0;font-size:15px;border-top:1px solid #d6c9b5;padding-top:6px}
+.ticker{overflow:hidden;white-space:nowrap;background:#1d1410;color:var(--gold);font-weight:800;font-size:13px;margin:10px -18px 0;padding:6px 0}
+.ticker div{display:inline-block;padding-left:100%;animation:tick 40s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.nbox{margin-top:12px;border:2px solid #1d1410;padding:6px 12px}
+.nrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #d6c9b5}.nrow:first-child{border-top:0}.nrow b{font-variant-numeric:tabular-nums}
+.paper .btn{background:#1d1410}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ticker div{padding-left:0;white-space:normal}}
 @media(max-width:380px){.srow{grid-template-columns:6.5em minmax(0,1fr) 2.2em}.hud .cash{font-size:26px}}
 </style>
 </head>
@@ -143,6 +161,7 @@ const rid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const pick=(a,seed)=>a[hash(seed)%a.length];
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const lowDue=d=>{const x=fmtDue(d);return/^(Today|Tomorrow|Yesterday|\d)/.test(x)?x.toLowerCase():'on '+x};
 const fmtDue=d=>{const n=diff(today(),d);return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':n<0?(-n)+' days late':n<7?DOW[pd(d).getDay()]:pd(d).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 const FLAME='<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z"/>';
 const STAR='<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/>';
@@ -153,8 +172,8 @@ const STATS=[['str','Strength'],['sta','Stamina'],['flx','Flexibility'],['hus','
 const RANKS=[[0,'Nobody'],[150,'Corner Kid'],[500,'Hustler'],[1200,'Street Legend'],[2500,'City Icon']];
 const TH={str:7,sta:7,flx:10};
 const EX={
- push:{n:'Push-ups',t:'reps',v:['Wall','Incline','Knee','Full'],dv:'Incline',goal:'8 to 12 reps',d:8,rest:60},
- hang:{n:'Dead hang',t:'secs',goal:'15 to 30 seconds',d:15,rest:60},
+ push:{n:'Push-ups',t:'reps',v:['Wall','Incline','Knee','Full','Diamond','Feet up'],dv:'Incline',goal:'8 to 12 reps',d:8,rest:60,up:1},
+ hang:{n:'Dead hang',t:'secs',goal:'15 to 30 seconds',d:15,rest:60,up:1},
  squat:{n:'Bodyweight squats',t:'reps',v:['To a chair','Full'],dv:'To a chair',goal:'8 to 10 reps, 2 or 3 left in the tank',d:8,rest:60,leg:1},
  bridge:{n:'Glute bridges',t:'reps',goal:'10 to 12 reps, 2 or 3 left in the tank',d:10,rest:45,leg:1},
  plank:{n:'Plank',t:'secs',v:['Knees','Full'],dv:'Knees',goal:'20 to 30 seconds',d:20,rest:45},
@@ -163,15 +182,53 @@ const EX={
  hip:{n:'Hip flexor stretch',t:'secs',goal:'30 seconds a side',d:30,rest:0},
  ham:{n:'Hamstring stretch',t:'secs',goal:'30 seconds',d:30,rest:0},
  child:{n:"Child's pose",t:'secs',goal:'45 seconds, breathe',d:45,rest:0},
- brisk:{n:'Brisk walk',t:'mins',goal:'20 minutes',d:20,rest:0}
+ brisk:{n:'Brisk walk',t:'mins',goal:'20 minutes',d:20,rest:0},
+ scap:{n:'Scapular pulls',t:'reps',goal:'6 to 10 reps, arms stay straight',d:6,rest:60,up:1},
+ neg:{n:'Negative pull-ups',t:'secs',goal:'1 slow lowering per set, aim for 3 to 5 seconds',d:3,rest:90,up:1},
+ lunge:{n:'Reverse lunges',t:'reps',v:['Holding support','Free'],dv:'Holding support',goal:'5 to 6 a side, 2 or 3 left in the tank',d:5,rest:60,leg:1},
+ sidep:{n:'Side plank',t:'secs',v:['Knees','Full'],dv:'Knees',goal:'15 to 25 seconds a side',d:15,rest:45},
+ split:{n:'Split squats',t:'reps',v:['Holding support','Free'],dv:'Holding support',goal:'6 to 8 a side, 2 or 3 left in the tank',d:6,rest:60,leg:1},
+ knee:{n:'Hanging knee raises',t:'reps',goal:'5 to 10 reps, no swinging',d:5,rest:60,up:1},
+ hiit:{n:'HIIT rounds',t:'rounds',goal:'4 to 6 rounds: 20 s fast, 40 s easy',d:4,rest:0},
+ pull:{n:'Pull-ups',t:'reps',v:['Chair-assisted','Full'],dv:'Chair-assisted',goal:'As many clean reps as you can, stop before your form breaks',d:1,rest:120,up:1},
+ slbridge:{n:'Single-leg bridges',t:'reps',goal:'6 to 8 a side, 2 or 3 left in the tank',d:6,rest:45,leg:1},
+ hollow:{n:'Hollow hold',t:'secs',v:['Tucked','Full'],dv:'Tucked',goal:'15 to 30 seconds',d:15,rest:45},
+ pistol:{n:'Box pistol squats',t:'reps',v:['High box','Chair','Low step'],dv:'High box',goal:'3 to 5 a side, slow and controlled',d:3,rest:75,leg:1}
 };
-const UNIT={reps:'reps',secs:'s',mins:'min'},STEP={reps:1,secs:5,mins:1};
+const UNIT={reps:'reps',secs:'s',mins:'min',rounds:'rounds'},STEP={reps:1,secs:5,mins:1,rounds:1};
 const LOAD={
- a:{n:'Push & Hang',ex:[['push',3],['hang',3],['squat','L'],['plank',2]],stat:'str',pay:500,rep:50},
- b:{n:'Bridge & Brace',ex:[['push',3],['bridge','L'],['hang',3],['bird',2]],stat:'str',pay:500,rep:50},
+ a:{n:'Push & Hang',ch:1,ex:[['push',3],['hang',3],['squat','L'],['plank',2]],stat:'str',pay:500,rep:50},
+ b:{n:'Bridge & Brace',ch:1,ex:[['push',3],['bridge','L'],['hang',3],['bird',2]],stat:'str',pay:500,rep:50},
+ c2a:{n:'Rope Work',ch:2,ex:[['push',3],['scap',3],['neg',3],['squat','L'],['plank',2]],stat:'str',pay:550,rep:55},
+ c2b:{n:'Low Rider',ch:2,ex:[['push',3],['lunge','L'],['hang',3],['sidep',2]],stat:'str',pay:550,rep:55},
+ c3a:{n:'Pull Job',ch:3,ex:[['pull',2],['neg',3],['push',3],['split','L'],['knee',2]],stat:'str',pay:600,rep:60},
+ c3b:{n:'Heat Rounds',ch:3,ex:[['push',3],['scap',2],['bridge','L'],['hiit',1],['plank',2]],stat:'sta',pay:600,rep:60},
+ c4a:{n:'Pull Crew',ch:4,ex:[['pull',3],['push',3],['split','L'],['knee',3],['hollow',2]],stat:'str',pay:650,rep:65},
+ c4b:{n:'City Cardio',ch:4,ex:[['push',3],['pull',2],['slbridge','L'],['hiit',1],['sidep',2]],stat:'sta',pay:650,rep:65},
+ c5a:{n:'Ladder Job',ch:5,ex:[['pull',4],['push',3],['pistol','L'],['hollow',2]],stat:'str',pay:700,rep:70},
+ c5b:{n:'Core Circuit',ch:5,ex:[['push',3],['pull',3],['split','L'],['knee',3],['hiit',1]],stat:'sta',pay:700,rep:70},
+ boss1:{n:'Boss fight: The Comeback Kid',boss:1,ex:[['push',3],['hang',1],['plank',1]],need:{push:[3,10,'Knee'],hang:[1,30],plank:[1,30]},stat:'str',pay:1500,rep:150},
+ boss2:{n:'Boss fight: The Rope Test',boss:2,ex:[['push',3],['neg',3]],need:{push:[3,8,'Full'],neg:[3,5]},stat:'str',pay:1500,rep:150},
+ boss3:{n:'Boss fight: First Pull-up',boss:3,ex:[['pull',3],['plank',1]],need:{pull:[1,1,'Full'],plank:[1,60,'Full']},stat:'str',pay:2000,rep:200},
+ boss4:{n:'Boss fight: Running the City',boss:4,ex:[['pull',3],['push',3]],need:{pull:[3,5,'Full'],push:[3,20,'Full']},stat:'str',pay:2500,rep:250},
+ boss5:{n:'The Final Job',boss:5,ex:[['pull',1],['push',1],['plank',1]],need:null,stat:'str',pay:5000,rep:400},
  rec:{n:'Recovery Run',ex:[['walk',1],['hip',2],['ham',2],['child',1]],stat:'flx',pay:400,rep:40},
  walk:{n:'Getaway Walk',ex:[['brisk',1]],stat:'sta',pay:250,rep:25}
 };
+const CH=[null,
+ {n:'Back on the Block',wk:3,boss:'3 x 10 knee push-ups, a 30 second dead hang and a 30 second plank'},
+ {n:'Learning the Ropes',wk:4,boss:'3 x 8 full push-ups and 3 slow negative pull-ups of 5 seconds'},
+ {n:'Rising Heat',wk:6,boss:'1 full pull-up and a 60 second full plank'},
+ {n:'Running the City',wk:7,boss:'3 x 5 pull-ups and 3 x 20 full push-ups'},
+ {n:'Max Stats',wk:4,boss:'beat your own records on pull-ups, push-ups and plank in one job'}];
+const CUT={
+ 2:['Coach Rico tosses you a jump rope you will never use. "Knee push-ups? Retired. From now on it is the real thing. And that bar on the door? We start pulling."','New moves: full push-ups, scapular pulls, negative pull-ups, reverse lunges, side plank. Leg dose restarts small.'],
+ 3:['The Fixer slides a photo across the table. It is you, hanging from a bar, looking smug. "The job is one pull-up. One. The whole city is watching." The whole city is not watching.','New moves: pull-up attempts, split squats, hanging knee raises, HIIT rounds. Leg dose restarts small.'],
+ 4:['Auntie Dee calls. "Baby, they say you did a pull-up. A real one. I told everyone at church." Pressure is on. Time to run the city.','New moves: pull-up sets, diamond and feet-up push-ups, single-leg bridges, hollow holds. Leg dose restarts small.'],
+ 5:['Coach Rico stares at you for a long time. "I got nothing left to teach you. I am going to teach you anyway." Max Stats starts now.','New moves: pull-up ladders, box pistol squats. The Final Job is set from your own records.'],
+ 6:['The credits roll. Somewhere a couch weeps. You are a City Icon of the comeback, and the Final Job can be run again whenever you want a new record.','Keep running the Max Stats loadouts. Each Final Job sets the bar a little higher.']
+};
+const mains=c=>Object.keys(LOAD).filter(k=>LOAD[k].ch===c);
 const BRIBE=1500,INS=2000;
 const PRESETS=[['Fancy coffee',600],['Dessert of choice',900],['Lazy Sunday pass',1500],['Takeout night',4000],['Movie night',5000],['Skip one chore, guilt free',3000],['New workout top',20000],['Resistance band set',25000],['New sneakers',45000]];
 const HOW={
@@ -218,7 +275,51 @@ const HOW={
  brisk:{set:['Comfortable shoes. Outside is best.'],
   do:['Walk fast enough that talking takes a little effort, but you are not out of breath.','Stand tall and swing your arms.'],
   avoid:['Starting too fast. Ease in for the first few minutes.'],
-  easy:'10 minutes, or a slower pace.',hard:'Add a hill, or go longer.'}
+  easy:'10 minutes, or a slower pace.',hard:'Add a hill, or go longer.'},
+ scap:{set:['Hang from the bar with straight arms, palms facing away.','Use a chair to get up, same as the dead hang.'],
+  do:['Keeping your arms straight, pull your shoulder blades down and slightly together. Your body rises an inch or two.','Hold for one second, then slowly let your shoulders rise back up.','Think "shoulders away from ears", not "pull with the arms".'],
+  avoid:['Bending your elbows. This is a shoulder move, not a mini pull-up.','Swinging or kicking.','Dropping down fast between reps.'],
+  easy:'Keep your toes on the chair to take some weight.',hard:'Pause 3 seconds at the top of each rep.'},
+ neg:{set:['Put a sturdy chair under the bar.','Step up so your chin is already over the bar, hands just outside shoulder width, palms facing away.'],
+  do:['Take your feet off the chair and hold the top position.','Lower yourself as slowly as you can until your arms are straight. Count the seconds.','Put your feet back on the chair, step back up to the top, and that is one set.'],
+  avoid:['Jumping up to the top. Step up, so you save your energy for the lowering.','Dropping the last half. Control it all the way down.','Doing too many. These make arms sore, so stick to the sets on the plan.'],
+  easy:'Lower halfway, or keep a toe lightly on the chair.',hard:'Aim for 8 to 10 seconds per lowering.'},
+ lunge:{set:['Stand tall next to a wall or chair you can touch for balance.','Feet hip width apart.'],
+  do:['Step one foot back about a big stride and lower your back knee toward the floor.','Keep most of your weight on the front foot, front knee over your ankle.','Push through the front heel to come back up, then switch legs.'],
+  avoid:['Slamming the back knee into the floor.','Front knee caving inward.','Going to failure. Stop with 2 or 3 reps left, this is where soreness comes from.'],
+  easy:'Smaller step and shallower bend, holding on.',hard:'Let go of the support, then pause at the bottom.'},
+ sidep:{set:['Lie on your side, elbow under your shoulder, forearm flat.','Knees bent for the easier version, legs straight and stacked for full.'],
+  do:['Lift your hips until your body is a straight line.','Keep your top hip stacked over the bottom one, not rolling forward.','Hold, breathe, then switch sides. Log the shorter side.'],
+  avoid:['Hips sagging toward the floor.','Shoulder shrugging up to your ear.'],
+  easy:'Knees down, or a shorter hold.',hard:'Legs straight, then lift the top leg a little.'},
+ split:{set:['Stand in a long stride: one foot forward, the back foot on its toes.','Stand next to a wall or chair you can hold for balance.'],
+  do:['Keep your feet planted and lower straight down, like an elevator.','Stop when the back knee is a few inches off the floor, front shin fairly upright.','Push through the front foot to rise. Do all reps on one side, then switch.'],
+  avoid:['Leaning far forward.','Front knee caving in.','Going too deep too soon. A shallower rep is fine.'],
+  easy:'Shallower range and hold on with both hands.',hard:'Let go of the support, then slow 3 second lowering.'},
+ knee:{set:['Hang from the bar, arms straight, shoulders pulled down a little.'],
+  do:['Brace your stomach and lift your knees up toward your chest.','Pause for a second at the top, then lower slowly.','Keep your body still. Reset between reps if you start swinging.'],
+  avoid:['Swinging to get the knees up.','Shrugging your shoulders to your ears.','Letting your legs drop fast.'],
+  easy:'Lying version: on your back, pull your knees to your chest.',hard:'Raise your knees higher, then try straight legs.'},
+ hiit:{set:['Clear some floor space. Pick a move: marching high knees, fast step-ups on a stair, or shadow boxing.','Use a timer or count in your head.'],
+  do:['20 seconds fast, then 40 seconds easy. That is one round.','Fast means breathing hard, not sprinting into a wall.','Log how many rounds you did.'],
+  avoid:['Jumping moves if your knees or legs are sore. Marching works just as well.','Going all out in round one.'],
+  easy:'15 seconds fast, 45 easy, and fewer rounds.',hard:'More rounds, or 30 seconds fast.'},
+ pull:{set:['Hands just outside shoulder width, palms facing away.','For chair-assisted, put a chair under the bar and keep one foot on it to help.'],
+  do:['Start from a hang, shoulders pulled down.','Pull your elbows down toward your ribs until your chin passes the bar.','Lower under control all the way to straight arms. That is one rep.'],
+  avoid:['Kicking or swinging to get up.','Half reps. Chin over the bar, arms straight at the bottom.','Grinding through elbow pain.'],
+  easy:'Chair-assisted, using as little leg as you can. Or do negatives instead.',hard:'Full pull-ups, then a 2 second pause at the top.'},
+ slbridge:{set:['Lie on your back, knees bent, feet flat.','Lift one foot off the floor, knee bent or leg straight.'],
+  do:['Press through the heel on the floor and lift your hips until they are level.','Hold for one second, hips level, then lower slowly.','Do all reps on one side, then switch.'],
+  avoid:['One hip dropping lower than the other.','Arching your lower back.'],
+  easy:'Regular two-leg bridges with a longer hold.',hard:'Feet up on a sofa or step.'},
+ hollow:{set:['Lie on your back, lower back pressed into the floor.'],
+  do:['Lift your head and shoulders a little and reach your arms forward.','For tucked, hold your knees bent above your hips. For full, stretch your legs out low.','Keep your lower back flat on the floor the whole time and breathe.'],
+  avoid:['Lower back lifting off the floor. Bring the legs in closer if it does.','Holding your breath.'],
+  easy:'Tucked, with arms by your sides.',hard:'Legs straight and arms overhead.'},
+ pistol:{set:['Stand in front of a box, sofa or chair, back to it.','Hold one leg out in front, or just off the floor.'],
+  do:['On one leg, push your hips back and slowly sit down to touch the box.','Keep your heel down and your knee in line with your toes.','Stand back up through the whole foot. Do all reps on one side, then switch.'],
+  avoid:['Plopping down onto the box.','Knee caving inward.','Going lower than you can control. A higher box is fine forever.'],
+  easy:'Higher box, and hold a door frame.',hard:'Lower box, then a slow 3 second lowering.'}
 };
 const howBox=e=>{const h=HOW[e];if(!h)return'';const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
  return`<details class="how" data-how="${e}" ${howOpen.has(e)?'open':''}><summary>How to do it</summary><b>Setup</b>${li(h.set)}<b>The move</b>${li(h.do)}<b>Watch out for</b>${li(h.avoid)}<p><b>Easier:</b> ${h.easy}<br><b>Harder:</b> ${h.hard}</p><p class="mut">Sharp pain means stop. Mild burn and effort are fine.</p></details>`};
@@ -228,7 +329,7 @@ const ENC=[['20 push-ups before 9 PM, any split, any variation','str'],['10 minu
 /* ---------- storage: claude db if present, phone storage always ---------- */
 const LS='sidehustle.v1',LSD='sidehustle.draft';
 let S={profile:null,errands:{},sessions:{}},db=null,uid=null,cloud=false,syncMsg='Saved on this phone';
-const newProfile=()=>{const t=today();return{id:'profile',v:1,cash:0,rep:0,stats:{str:20,sta:20,flx:20,hus:20,dis:20},last:{str:t,sta:t,flx:t},start:t,days:[1,3,5],passed:[],decayed:t,enc:{},cleared:[],variant:{},notes:{},fumble:null,market:[],buys:[],ins:0,insMonth:'',covered:[]}};
+const newProfile=()=>{const t=today();return{id:'profile',v:1,cash:0,rep:0,stats:{str:20,sta:20,flx:20,hus:20,dis:20},last:{str:t,sta:t,flx:t},start:t,days:[1,3,5],passed:[],decayed:t,enc:{},cleared:[],variant:{},notes:{},fumble:null,market:[],buys:[],ins:0,insMonth:'',covered:[],chapter:1,chapAt:null,cut:null,bossLog:[],finalTest:null,legend:0,earn:{},wkSnap:null,remind:{time:'18:00',err:'09:00'},lastBackup:null}};
 const cacheSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const cacheLoad=()=>{try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.profile)S={profile:{...newProfile(),...j.profile},errands:j.errands||{},sessions:j.sessions||{}}}catch(e){}};
 const chain={};
@@ -257,18 +358,33 @@ const isTrain=d=>d>=P().start&&P().days.includes(pd(d).getDay());
 const prep=()=>today()<P().start;
 const sessions=()=>Object.values(S.sessions).sort((a,b)=>a.ts-b.ts);
 const sessDays=()=>new Set(sessions().map(s=>s.date));
-const week=()=>Math.floor(diff(P().start,today())/7)+1;
+const chap=()=>Math.min(5,Math.max(1,P().chapter||1));
+const chStart=()=>{const p=P();return p.chapAt&&p.chapAt>p.start?p.chapAt:p.start};
+const week=()=>Math.max(1,Math.floor(diff(chStart(),today())/7)+1);
 const legSets=()=>Math.max(2,Math.min(4,1+week()));
+const isMain=k=>!!(LOAD[k]&&(LOAD[k].ch||LOAD[k].boss));
+const bossKey=()=>'boss'+chap();
+const lastBadLegs=()=>{const cs=chStart();return sessions().filter(s=>s.date>=cs&&s.sore&&s.sore.legs>=4).map(s=>s.date).pop()||null};
+function bossDate(){const base=addD(chStart(),CH[chap()].wk*7),bad=lastBadLegs(),held=bad?addD(bad,7):'';return{date:held>base?held:base,held:held>base}}
+const bossReady=()=>!prep()&&today()>=bossDate().date;
+function need(k){const L=LOAD[k];if(L.need)return L.need;const f=P().finalTest||finalTargets();return{pull:[1,f.pull,'Full'],push:[1,f.push,'Full'],plank:[1,f.plank,'Full']}}
+function finalTargets(){return{pull:Math.max(5,bestFor('pull',null,'Full')+1),push:Math.max(25,bestFor('push',null,'Full')+1),plank:Math.max(60,bestFor('plank',null,'Full')+5)}}
+const vRank=(e,v)=>EX[e].v?EX[e].v.indexOf(v):0;
+function bossCheck(k,sets){const N=need(k),out=[];let ok=true;
+ for(const e in N){const[n,v,min]=N[e],got=(sets[e]||[]).filter(x=>(+x.v||0)>=v&&(!min||vRank(e,x.var)>=vRank(e,min))).length;
+  if(got<n)ok=false;out.push(EX[e].n+': '+Math.min(got,n)+'/'+n+(n>1?' sets':'')+' at '+v+' '+UNIT[EX[e].t]+(min&&EX[e].v?' ('+min+(min===EX[e].v[EX[e].v.length-1]?'':' or harder')+')':''))}
+ return{ok,out}}
+const needText=k=>{const N=need(k);return Object.keys(N).map(e=>{const[n,v,min]=N[e];return(n>1?n+' x ':'')+v+' '+UNIT[EX[e].t]+' '+EX[e].n.toLowerCase()+(min&&EX[e].v?' ('+min.toLowerCase()+(min===EX[e].v[EX[e].v.length-1]?'':' or harder')+')':'')}).join(', ')};
 const rankOf=r=>{let i=0;RANKS.forEach((x,j)=>{if(r>=x[0])i=j});return i};
 function streak(){const p=P(),set=new Set([...p.passed,...(p.covered||[])]);let n=0,d=today();if(!set.has(d))d=addD(d,-1);
  for(let i=0;i<200&&d>=p.start;i++,d=addD(d,-1)){if(set.has(d))n++;else if(isTrain(d))break}return n}
 const flames=()=>Math.min(5,streak());
-const nextLoad=()=>sessions().filter(s=>s.load==='a'||s.load==='b').length%2?'b':'a';
-const doneToday=()=>sessions().some(s=>s.date===today()&&(s.load==='a'||s.load==='b'||s.load==='rec'));
+const nextLoad=()=>{const m=mains(chap());return m[sessions().filter(s=>m.includes(s.load)).length%2]};
+const doneToday=()=>sessions().some(s=>s.date===today()&&(isMain(s.load)||s.load==='rec'));
 const lastSession=k=>sessions().filter(s=>s.load===k).pop();
 const lastFor=e=>sessions().filter(s=>s.sets&&s.sets[e]&&s.sets[e].length).pop();
 const total=s=>Object.values(s.sets||{}).flat().reduce((a,x)=>a+(+x.v||0),0);
-const bestFor=(e,exclude)=>Math.max(0,...sessions().filter(s=>s.id!==exclude&&s.sets&&s.sets[e]).flatMap(s=>s.sets[e].map(x=>+x.v||0)));
+const bestFor=(e,exclude,minVar)=>Math.max(0,...sessions().filter(s=>s.id!==exclude&&s.sets&&s.sets[e]).flatMap(s=>s.sets[e].filter(x=>!minVar||vRank(e,x.var)>=vRank(e,minVar)).map(x=>+x.v||0)));
 const bump=(k,n)=>{P().stats[k]=Math.max(0,Math.min(100,P().stats[k]+n))};
 const encToday=()=>{const t=today();return ENC[hash(t)%ENC.length]};
 
@@ -313,8 +429,8 @@ function award(o){const p=P(),t=today(),before={...p.stats};
  const errOk=!openErr().some(x=>x.due<=t);
  if(jobOk&&errOk&&encDone&&!p.cleared.includes(t)){p.cleared=[...p.cleared,t].slice(-60);cash+=300;extra.push('Board cleared +$300')}
  const oldRank=rankOf(p.rep-o.rep),nr=rankOf(p.rep);if(nr>oldRank)extra.push('New rank: '+RANKS[nr][1]);
- p.cash+=cash;saveP();
- showPassed({title:o.title,stars:o.stars,cash,mult,before,after:{...p.stats},rep:o.rep,extra});
+ p.cash+=cash;p.earn={...Object.fromEntries(Object.entries(p.earn||{}).filter(([d])=>diff(d,t)<70)),[t]:((p.earn||{})[t]||0)+cash};saveP();
+ showPassed({head:o.head,title:o.title,stars:o.stars,cash,mult,before,after:{...p.stats},rep:o.rep,extra});
 }
 
 /* ---------- sound ---------- */
@@ -325,11 +441,11 @@ const beat=()=>{tone(70,.18,'sine',.5,45);setTimeout(()=>tone(60,.15,'sine',.35,
 
 /* ---------- overlays ---------- */
 function showPassed(r){const ov=$('#ov');
- ov.innerHTML=`<div class="passed" role="dialog" aria-label="Mission passed"><h1>MISSION PASSED</h1><div class="mname">${esc(r.title)}</div>
+ ov.innerHTML=`<div class="passed" role="dialog" aria-label="${r.head?'Boss escaped':'Mission passed'}"><h1 class="${r.head?'fum':''}">${r.head||'MISSION PASSED'}</h1><div class="mname">${esc(r.title)}</div>
  <div class="stars">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=r.stars?'on':''}">${STAR}</svg>`).join('')}</div>
  <div class="tick" id="tick">$0</div>${r.mult>1?'<div class="extra">Hot Streak x1.5</div>':''}
  ${STATS.filter(([k])=>r.after[k]!==r.before[k]).map(([k,n])=>`<div class="srow"><span>${n}</span><div class="bar"><i data-to="${r.after[k]}" style="width:${r.before[k]}%"></i></div><span>+${r.after[k]-r.before[k]}</span></div>`).join('')}
- <div class="extra">Respect +${r.rep}</div>${r.extra.map(x=>`<div class="extra">${esc(x)}</div>`).join('')}
+ <div class="extra">Respect +${r.rep}</div>${r.extra.map(x=>`<div class="extra">${esc(x)}</div>`).join('')}${r.head?'<div class="extra" style="color:#ffd7e4">The boss is still there next time. No stats lost.</div>':''}
  <div class="acts" style="justify-content:center"><button class="btn" data-act="closeov">Continue</button></div></div>`;
  ov.hidden=false;slam();
  const el=$('#tick'),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
@@ -351,7 +467,7 @@ function stopRest(){clearInterval(restT);$('#rest').hidden=true}
 /* ---------- workout state ---------- */
 let W=null;try{W=JSON.parse(localStorage.getItem(LSD))}catch(e){}
 const saveW=()=>{try{W?localStorage.setItem(LSD,JSON.stringify(W)):localStorage.removeItem(LSD)}catch(e){}};
-function plan(){const L=LOAD[W.load],s=W.sore||{};return L.ex.map(([e,n])=>{let c=n==='L'?legSets():n;if(s.arms>=4&&(e==='push'||e==='hang'))c=2;if(s.legs===3&&EX[e].leg)c=Math.max(1,c-1);return{e,c}})}
+function plan(){const L=LOAD[W.load],s=W.sore||{};if(L.boss)return L.ex.map(([e,n])=>({e,c:n}));return L.ex.map(([e,n])=>{let c=n==='L'?legSets():n;if(s.arms>=4&&EX[e].up&&c>2)c=2;if(s.legs===3&&EX[e].leg)c=Math.max(1,c-1);return{e,c}})}
 const variantOf=e=>EX[e].v?(P().variant[e]||EX[e].dv):'';
 function ghost(e){const s=lastFor(e);if(!s)return'';const v=s.sets[e];return'Last time: '+v.map(x=>x.v).join(' · ')+' '+UNIT[EX[e].t]+(v[0].var?' ('+v[0].var+')':'')}
 function curVal(e){if(W.inp[e]!=null)return W.inp[e];const mine=W.sets[e];if(mine&&mine.length)return mine[mine.length-1].v;const s=lastFor(e);return s?s.sets[e][0].v:EX[e].d}
@@ -361,7 +477,7 @@ let hold=null,holdT=null;
 let view='board';
 const sms=(who,name,text)=>`<div class="sms"><span class="av ${who}">${{rico:'R',dee:'D',fixer:'F'}[who]}</span><div class="bub"><b>${name}</b>${text}</div></div>`;
 function texts(){const t=today(),out=[],L=LOAD[nextLoad()];
- if(isTrain(t)&&!doneToday())out.push(sms('rico','Coach Rico',esc(pick([`Yo. Bar's on the door. ${L.n} today, in and out in 25.`,`Got a job for you: ${L.n}. Nothing fancy. Just show up.`,`${L.n}. You, the floor, the bar. Let's go.`],t))+' '+esc(`Leg dose this week is ${legSets()} sets. Stop with 2 or 3 reps in the tank.`)));
+ if(isTrain(t)&&!doneToday())out.push(sms('rico','Coach Rico',esc(pick([`Yo. Bar's on the door. ${L.n} today, in and out in 25.`,`Got a job for you: ${L.n}. Nothing fancy. Just show up.`,`${L.n}. You, the floor, the bar. Let's go.`],t))+' '+esc(`Leg dose this week is ${legSets()} sets. Stop with 2 or 3 reps in the tank.${bossReady()?' Boss fight is open too, if you feel spicy.':''}`)));
  else if(isTrain(t))out.push(sms('rico','Coach Rico',esc(pick(["Job's done. Rest is part of the plan, don't get cute.","Clean work today. Eat something with protein in it.","That's a wrap. Same time next job."],t))));
  else if(prep())out.push(sms('rico','Coach Rico',esc(pick(["Not started yet, and that's fine. Sleep well, eat real food, buy the snacks you'll want after a job.","Prep time. Clear a spot on the floor big enough for a plank. That's your gym now.","Day 1 is coming. Light walks are fine, nothing heroic."],t))));
  else out.push(sms('rico','Coach Rico',esc(pick(["Safehouse day. Walk around, drink water, stay out of trouble.","No job today. If you're bored, the Getaway Walk is open.","Rest day. Muscles grow while you sit there looking cool."],t))));
@@ -369,7 +485,12 @@ function texts(){const t=today(),out=[],L=LOAD[nextLoad()];
  late.forEach(e=>{const n=diff(e.due,t);out.push(sms('dee','Auntie Dee',esc(pick([`You said you'd ${e.title.toLowerCase()}. That was ${plural(n,'day')} ago. Don't make me call you.`,`${e.title}. Still not done. I'm not mad, I'm disappointed.`,`Baby. ${e.title}. ${plural(n,'day')} late. The whole block is talking.`],e.id+t))))});
  due.forEach(e=>out.push(sms('dee','Auntie Dee',esc(pick([`Today's the day for: ${e.title.toLowerCase()}. I'm watching.`,`Reminder, sweetie: ${e.title.toLowerCase()}. Today.`,`${e.title}. Today. Don't make me come over there.`],e.id+t)))));
  if(!late.length&&!due.length)out.push(sms('dee','Auntie Dee',esc(pick(["Nothing on your list today. Look at you.","No errands due. Go put your feet up, you earned it."],t))));
- const w=week();out.push(sms('fixer','The Fixer',esc(prep()?`Day 1 is ${pd(P().start).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}. Get your supplies in order. When the clock starts, it's Chapter 1: Back on the Block.`:w<=3?`Chapter 1: Back on the Block, week ${w} of 3. Boss test to unlock Chapter 2: 3 x 10 knee push-ups, a 30 second dead hang and a 30 second plank.`:`You've done your 3 weeks of Chapter 1. Try the boss test (3 x 10 knee push-ups, 30 second hang, 30 second plank) when you're ready. Chapter 2 drops in the next update.`)));
+ const w=week(),c=chap(),C=CH[c],bd=bossDate();
+ out.push(sms('fixer','The Fixer',esc(prep()?`Day 1 is ${pd(P().start).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}. Get your supplies in order. When the clock starts, it's Chapter 1: Back on the Block.`
+  :P().legend?`You finished the story. Legend. The Final Job is open whenever you want new records: ${needText('boss5')}.`
+  :bossReady()?`Chapter ${c}: ${C.n}. The boss fight is open: ${c===5?needText('boss5'):C.boss}. Swap it in for any job day. Lose and you still get paid.`
+  :bd.held?`Chapter ${c}: ${C.n}, week ${w}. Rico pushed the boss fight back a week because your legs filed a complaint. It opens ${lowDue(bd.date)}.`
+  :`Chapter ${c}: ${C.n}, week ${w} of ${C.wk}. Boss fight to unlock ${c<5?'Chapter '+(c+1):'the ending'}: ${c===5?'beat your own records on pull-ups, push-ups and plank':C.boss}.`)));
  return out.join('')}
 function errRow(e){const t=today(),late=!e.done&&e.due<t,got=(e.items||[]).filter(i=>i.got).length;
  const meta=[e.done?'Done '+fmtDue(e.doneAt||t).toLowerCase():(late?'<span class="heat">Heat: '+fmtDue(e.due)+'</span>':fmtDue(e.due)),e.rec==='w'?'Weekly':e.rec==='m'?'Monthly':'',e.items&&e.items.length?`Loot ${got}/${e.items.length}`:''].filter(Boolean).join(' · ');
@@ -377,7 +498,7 @@ function errRow(e){const t=today(),late=!e.done&&e.due<t,got=(e.items||[]).filte
  if(openId===e.id&&!e.done){h+=`<div style="padding:0 0 12px 54px">${(e.items||[]).map((it,i)=>`<button class="loot ${it.got?'got':''}" data-act="loot" data-id="${e.id}" data-i="${i}"><i></i><span>${esc(it.n)}</span></button>`).join('')}
   <div class="addrow" style="margin-top:8px"><input type="text" placeholder="Add loot item" id="lootin" data-id="${e.id}"><button class="btn sm teal" data-act="lootadd" data-id="${e.id}">Add</button></div>
   <div class="addrow" style="margin-top:8px"><input type="date" value="${e.due}" data-ch="edue" data-id="${e.id}" aria-label="Due date"><select data-ch="erec" data-id="${e.id}" aria-label="Repeat"><option value="">No repeat</option><option value="w" ${e.rec==='w'?'selected':''}>Weekly</option><option value="m" ${e.rec==='m'?'selected':''}>Monthly</option></select></div>
-  <div class="acts"><button class="btn alt sm" data-act="edel" data-id="${e.id}">${delArm===e.id?'Tap again to drop it':'Drop this hustle'}</button></div></div>`}
+  <div class="acts"><a class="btn teal sm" href="${esc(errCal(e))}" target="_blank" rel="noopener">Add to calendar</a><button class="btn alt sm" data-act="edel" data-id="${e.id}">${delArm===e.id?'Tap again to drop it':'Drop this hustle'}</button></div></div>`}
  return h}
 let openId=null,delArm=null,wipeArm=false;
 
@@ -387,16 +508,19 @@ function vBoard(){const t=today(),p=P(),key=nextLoad(),L=LOAD[key],enc=encToday(
  if(p.fumble){const f=p.fumble,ls=Object.entries(f.lost).map(([k,n])=>STATS.find(s=>s[0]===k)[1]+' -'+n).join(', ');
   h+=`<div class="ban"><span class="disp">Busted by the couch</span><p>${f.days.length?'You skipped the job on '+f.days.map(d=>DOW[pd(d).getDay()]).join(', ')+'. ':''}Stats took a hit: ${esc(ls)}. Your cash is safe. It always is.</p><div class="acts">${isTrain(t)&&!doneToday()?'<button class="btn" data-act="start" data-k="'+key+'">Get it back today</button>':''}${p.cash>=BRIBE?`<button class="btn alt" data-act="bribe">Bribe the couch · ${money(BRIBE)}</button>`:''}<button class="btn alt" data-act="unfumble">Shake it off</button></div></div>`}
  if(p.insUsed){h+=`<div class="ban"><span class="disp">Insurance paid out</span><p>You missed the job on ${DOW[pd(p.insUsed).getDay()]}, but your Streak insurance covered it. Hot Streak still lit, no stat hit.</p><div class="acts"><button class="btn alt" data-act="insok">Nice</button></div></div>`}
+ if(p.cut)h+=`<div class="ban"><span class="disp">${p.cut>5?'The end?':'Chapter '+p.cut+': '+esc(CH[p.cut].n)}</span><p>${esc(CUT[p.cut][0])}</p><p class="mut" style="color:#ffd7e4">${esc(CUT[p.cut][1])}</p><div class="acts"><button class="btn alt" data-act="cutok">Let's go</button></div></div>`;
+ if(pd(t).getDay()===0&&p.newsSeen!==t)h+=newsCard();
  h+=`<h2>Today's heist board</h2><p class="mut">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}${p.cleared.includes(t)?' · Board cleared':''}</p>`;
  if(prep()){const n=diff(t,p.start);h+=`<div class="card"><span class="mut">Prep week</span><h3>${plural(n,'day')} until Day 1</h3><p class="mut">The comeback starts ${pd(p.start).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}. Use the time to stock the fridge, clear some floor space and check the pull-up bar is solid. Errands and encounters still pay. Change the date on the Stats tab.</p></div>`}
  else if(isTrain(t))h+=doneToday()?`<div class="card"><h3>Job done for today</h3><p class="mut">Next job: ${esc(L.n)}. Go be smug about it.</p></div>`
-  :`<div class="card"><span class="mut">Job · $500 · Coach Rico</span><h3>${esc(L.n)}</h3><p class="mut">${plan0(key)}</p><div class="obj">Objective: Do the damage report, then start the job</div><div class="acts"><button class="btn" data-act="start" data-k="${key}">Start job</button></div></div>`;
+  :`<div class="card"><span class="mut">Job · ${money(L.pay)} · Coach Rico · Chapter ${chap()}</span><h3>${esc(L.n)}</h3><p class="mut">${plan0(key)}</p><div class="obj">Objective: Do the damage report, then start the job</div><div class="acts"><button class="btn" data-act="start" data-k="${key}">Start job</button></div></div>`+(bossReady()?bossCard():'');
  else h+=`<div class="card"><span class="mut">Safehouse day</span><h3>No job scheduled</h3><p class="mut">Rest counts. Rest days never break your Hot Streak. Want something easy anyway?</p><div class="acts"><button class="btn teal" data-act="start" data-k="walk">Getaway Walk · $250</button><button class="btn alt" data-act="start" data-k="rec">Recovery Run · $400</button></div></div>`;
  const list=openErr().filter(e=>e.due<=t).sort((a,b)=>a.due<b.due?-1:1);
  h+=`<div class="card"><span class="mut">Side hustles due</span>${list.length?list.map(errRow).join(''):'<p class="mut" style="margin:6px 0 0">Nothing due today. Add one on the Hustles tab.</p>'}</div>`;
  h+=`<div class="card"><span class="mut">Random encounter · $100</span><h3>${esc(enc[0])}</h3><div class="acts">${encDone?'<span class="mut">Done. Smooth.</span>':'<button class="btn teal" data-act="enc">Done it</button>'}</div></div>`;
  h+=`<h2>Messages</h2>${texts()}`;return h}
-function plan0(k){return LOAD[k].ex.map(([e,n])=>(n==='L'?legSets():n)+' x '+EX[e].n.toLowerCase()).join(', ')}
+const bossCard=()=>{const k=bossKey(),L=LOAD[k];return`<div class="card boss"><span class="mut">Boss fight · ${money(L.pay)} if you win · The Fixer</span><h3>${esc(L.n)}</h3><p class="mut">${esc(plan0(k))}. Swap it in for today's job. Lose and it still pays like a normal job.</p><div class="acts"><button class="btn gold" data-act="start" data-k="${k}">Start boss fight</button></div></div>`};
+function plan0(k){if(LOAD[k].boss)return'Beat: '+needText(k);return LOAD[k].ex.map(([e,n])=>(n==='L'?legSets():n)+' x '+EX[e].n.toLowerCase()).join(', ')}
 
 function vRun(){const L=LOAD[W.load];
  if(W.stage==='sore'){const row=(k,n)=>`<div class="sore"><b>${n}</b><div class="chips">${[1,2,3,4,5].map(v=>`<button class="chip ${W.sore[k]===v?'on':''}" data-act="sore" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`;
@@ -406,6 +530,7 @@ function vRun(){const L=LOAD[W.load];
  for(const[i,x]of pl.entries()){const n=(W.sets[x.e]||[]).length;if(n<x.c){obj=`Objective: ${EX[x.e].n}, set ${n+1} of ${x.c}`;break}}
  let h='';
  if(W.swapped)h+=sms('rico','Coach Rico',`Your damage report says ${W.sore.legs>=4?'legs are cooked':'you are beat up'}. So it's the Recovery Run today. Still pays, and your streak stays lit. <button class="btn alt sm" data-act="unswap" style="margin-top:8px">I'm fine, run the full job</button>`);
+ else if(L.boss)h+=sms('fixer','The Fixer',esc(W.sore.arms>=4?'Arms at a '+W.sore.arms+'? Bold. The boss will still be here next time if you want to bail.':'Hit every target and the next chapter opens. Miss and you still get paid. Pick the right variation before each set.'));
  else if(W.sore.arms>=4&&W.load!=='rec'&&W.load!=='walk')h+=sms('rico','Coach Rico','Arms at a '+W.sore.arms+'? Push-ups and hangs drop to 2 sets today.');
  else if(W.sore.legs===3&&W.load!=='rec'&&W.load!=='walk')h+=sms('rico','Coach Rico','Legs at a 3. One fewer leg set today, keep it smooth.');
  if(P().notes[W.load])h+=`<p class="mut">Note from last time: ${esc(P().notes[W.load])}</p>`;
@@ -413,7 +538,7 @@ function vRun(){const L=LOAD[W.load];
  pl.forEach((x,i)=>{const E=EX[x.e],mine=W.sets[x.e]||[],on=W.ix===i,g=ghost(x.e),lastS=lastFor(x.e),beatIt=lastS&&mine.length&&mine[mine.length-1].v>Math.max(...lastS.sets[x.e].map(s=>s.v));
   h+=`<div class="ex ${on?'on':''}"><div class="exh" data-act="exsel" data-i="${i}"><h3>${E.n}</h3><span class="mut">${mine.length}/${x.c} sets</span></div>`;
   if(!on){h+=mine.length?`<div class="sets">${mine.map(s=>`<span>${s.v}</span>`).join('')}</div>`:'';h+='</div>';return}
-  h+=`<div class="mut">${E.goal}</div>${howBox(x.e)}${g?`<div class="ghost ${beatIt?'beat':''}">${esc(g)}${beatIt?' · Beat it!':''}</div>`:''}`;
+  h+=`<div class="mut">${L.boss?'Target: '+(()=>{const[n,v,min]=need(W.load)[x.e];return(n>1?n+' sets of ':'1 set of ')+v+' '+UNIT[E.t]+(min&&E.v?', '+min.toLowerCase()+(min===E.v[E.v.length-1]?'':' or harder'):'')})():E.goal}</div>${howBox(x.e)}${g?`<div class="ghost ${beatIt?'beat':''}">${esc(g)}${beatIt?' · Beat it!':''}</div>`:''}`;
   if(E.v)h+=`<div class="chips">${E.v.map(v=>`<button class="chip ${variantOf(x.e)===v?'on':''}" data-act="var" data-e="${x.e}" data-v="${v}">${v}</button>`).join('')}</div>`;
   if(mine.length)h+=`<div class="sets">${mine.map(s=>`<span>${s.v} ${UNIT[E.t]}</span>`).join('')}</div>`;
   if(hold&&hold.e===x.e)h+=`<div class="step"><span class="val" id="holdt">0</span><span class="mut">seconds holding</span></div><div class="acts"><button class="btn" data-act="holdstop" data-e="${x.e}">Stop and log</button></div>`;
@@ -425,10 +550,16 @@ function vRun(){const L=LOAD[W.load];
  <div class="acts"><button class="btn" data-act="finish" ${any?'':'disabled'}>Finish job</button><button class="btn alt" data-act="bail">${W.bailArm?'Tap again to bail':'Bail on this job'}</button></div>`;
  return h}
 
-function vJobs(){let h='<h2>Loadouts</h2><p class="mut">Chapter 1 rotates Push & Hang and Bridge & Brace, 3 days a week. Every job starts with a damage report.</p>';
- for(const k in LOAD){const L=LOAD[k],ls=lastSession(k);
+function vJobs(){const c=chap(),m=mains(c),bk=bossKey(),bd=bossDate(),p=P();
+ let h=`<h2>Story mode</h2><div class="card"><span class="mut">Chapter ${c} of 5${prep()?' · starts on Day 1':' · week '+week()}</span><h3>${esc(CH[c].n)}</h3>
+ <div class="chaps">${[1,2,3,4,5].map(i=>`<span class="${i<c||p.legend?'won':i===c?'now':''}">${i<c||p.legend?TICK:''}${i}</span>`).join('')}</div>
+ <p class="mut" style="margin:6px 0 0">${p.legend?'Story complete. The Final Job stays open for new records.':'Boss fight: '+esc(c===5?needText(bk):CH[c].boss)+'. '+(prep()?'':bossReady()?'<b>Open now.</b>':'Opens '+lowDue(bd.date)+(bd.held?', pushed back a week for sore legs':'')+'.')}</p>
+ <div class="acts"><button class="btn ${bossReady()?'gold':'alt'} sm" data-act="start" data-k="${bk}" ${prep()?'disabled':''}>${bossReady()?'Start boss fight':'Try it early'}</button></div></div>`;
+ h+=`<h2>Loadouts</h2><p class="mut">Chapter ${c} rotates ${m.map(k=>LOAD[k].n).join(' and ')}, ${plural(p.days.length,'day')} a week. Every job starts with a damage report.</p>`;
+ for(const k of [...m,'rec','walk']){const L=LOAD[k],ls=lastSession(k);
   h+=`<div class="card"><span class="mut">${money(L.pay)} · ${ls?'Last run '+fmtDue(ls.date).toLowerCase():'Never run'}${k===nextLoad()?' · Up next':''}</span><h3>${L.n}</h3><p class="mut">${plan0(k)}</p>${P().notes[k]?`<p class="mut">Note: ${esc(P().notes[k])}</p>`:''}<div class="acts"><button class="btn ${k==='a'||k==='b'?'':'teal'} sm" data-act="start" data-k="${k}">Start</button></div></div>`}
- h+=`<h2>Exercise guide</h2><div class="card">${Object.keys(EX).map(e=>`<div class="er" style="display:block"><b>${EX[e].n}</b><div class="mut">${EX[e].goal}</div>${howBox(e)}</div>`).join('')}</div>`;
+ const cur=[...new Set([...m,'rec','walk',bk].flatMap(k=>LOAD[k].ex.map(x=>x[0])))],rest=Object.keys(EX).filter(e=>!cur.includes(e)),gl=e=>`<div class="er" style="display:block"><b>${EX[e].n}</b><div class="mut">${EX[e].goal}</div>${howBox(e)}</div>`;
+ h+=`<h2>Exercise guide</h2><div class="card"><span class="mut">This chapter</span>${cur.map(gl).join('')}</div>${rest.length?`<details class="card more"><summary>Other moves (${rest.length})</summary>${rest.map(gl).join('')}</details>`:''}`;
  h+='<h2>Criminal record</h2>';const rows=Object.keys(EX).filter(e=>lastFor(e));
  h+=rows.length?`<div class="card">${rows.map(e=>{const s=sessions().filter(x=>x.sets&&x.sets[e]).slice(-4);return`<div class="er"><div class="eb"><b>${EX[e].n}</b><small>Best ${bestFor(e)} ${UNIT[EX[e].t]} · Recent: ${s.map(x=>Math.max(...x.sets[e].map(y=>y.v))).join(', ')}</small></div></div>`}).join('')}</div>`:'<p class="mut">No record yet. Finish a job and your numbers land here.</p>';
  return h}
@@ -461,9 +592,93 @@ function vStats(){const p=P(),r=rankOf(p.rep),nx=RANKS[r+1],sw=sessions();
  <p class="mut" style="margin:6px 0 0">Stats drop when you skip: Strength and Stamina after 7 days off, Flexibility after 10, Hustle while errands are late, Discipline when you miss a job. Cash never goes down.</p></div>
  <div class="card"><span class="mut">Rep</span><h3>${RANKS[r][1]} · ${p.rep} rep</h3>${nx?`<div class="bar"><i style="width:${Math.round((p.rep-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)}%"></i></div><p class="mut" style="margin:6px 0 0">${nx[0]-p.rep} rep to ${nx[1]}</p>`:'<p class="mut">Top of the ladder.</p>'}</div>
  <div class="card"><span class="mut">Career</span><h3>${money(p.cash)} earned · ${plural(sw.length,'job')} · ${plural(Object.values(S.errands).filter(e=>e.done).length,'hustle')}</h3><p class="mut" style="margin:0">Hot Streak: ${plural(streak(),'day')} in a row. Five lit flames pay 1.5x.</p></div>
- <div class="card"><span class="mut">Day 1 of the comeback</span><input type="date" value="${p.start}" data-ch="start" aria-label="Start date" style="margin-top:6px"><p class="mut" style="margin:6px 0 0">${prep()?'Jobs begin on this date. Nothing counts as missed before it.':'Started '+fmtDue(p.start).toLowerCase()+'. Pick a later date to restart the plan from week 1.'}</p></div>
+ <div class="card"><span class="mut">Day 1 of the comeback</span><input type="date" value="${p.start}" data-ch="start" aria-label="Start date" style="margin-top:6px"><p class="mut" style="margin:6px 0 0">${prep()?'Jobs begin on this date. Nothing counts as missed before it.':'Started '+fmtDue(p.start).toLowerCase()+'. Changing it restarts the story from Chapter 1, week 1.'}</p></div>
  <div class="card"><span class="mut">Training days</span><div class="chips">${DOW.map((d,i)=>`<button class="chip ${p.days.includes(i)?'on':''}" data-act="day" data-d="${i}">${d}</button>`).join('')}</div><p class="mut" style="margin:0">Pick 3 to start. Days you don't pick are safehouse days.</p></div>
+ <div class="card"><span class="mut">Weekly news report</span><h3>The Weekly Grind</h3><p class="mut" style="margin:0">Lands on the board every Sunday. Read this week's paper so far any time.</p><div class="acts"><button class="btn alt sm" data-act="news">Read the paper</button></div></div>
+ <h2>Reminders</h2><div class="card"><p class="mut" style="margin:0">Your phone calendar does the pinging. Add Coach Rico's job days once and they repeat every ${p.days.map(i=>DOW[i]).join(', ')}. Change your training days later? Add them again and delete the old ones in your calendar.</p>
+ <div class="addrow" style="margin-top:10px;align-items:center"><label for="rtime" style="flex:1">Job reminder time</label><input type="time" id="rtime" value="${esc(p.remind.time)}" data-ch="rtime" style="max-width:9em"></div>
+ <div class="addrow" style="margin-top:8px;align-items:center"><label for="etime" style="flex:1">Errand reminder time</label><input type="time" id="etime" value="${esc(p.remind.err)}" data-ch="etime" style="max-width:9em"></div>
+ <div class="acts"><a class="btn teal" href="${esc(workCal())}" target="_blank" rel="noopener">Add job days to Google Calendar</a><button class="btn alt" data-act="ics">Download calendar file</button></div>
+ <p class="mut" style="margin:8px 0 0">The calendar file holds job days plus every open errand (${openErr().length}), for any calendar app. For one errand, open it on the Hustles tab and tap "Add to calendar".</p></div>
+ <h2>Backup save</h2><div class="card"><p class="mut" style="margin:0">Your progress lives on this phone. Clearing Chrome's data wipes it. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p>
+ <p class="mut" style="margin:6px 0 0"><b>Last backup:</b> ${p.lastBackup?fmtDue(p.lastBackup).replace(/^\w/,c=>c.toLowerCase()):'never'}</p>
+ ${pendingImport?pendingImport.err?'<p class="heat" style="margin:8px 0 0">That file is not a Side Hustle save.</p>':`<div class="ban" style="margin-bottom:0"><span class="disp">Load this save?</span><p>${pendingImport.at?'Saved '+esc(new Date(pendingImport.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'. ':''}${money(pendingImport.S.profile.cash)}, ${plural(Object.keys(pendingImport.S.sessions).length,'job')}, Chapter ${pendingImport.S.profile.chapter||1}. It replaces everything on this phone right now.</p><div class="acts"><button class="btn" data-act="impgo">Load it</button><button class="btn alt" data-act="impno">Cancel</button></div></div>`:''}
+ <div class="acts"><button class="btn" data-act="export">Save backup file</button><label class="btn alt" for="impf" style="display:inline-flex;align-items:center">Load a backup</label><input type="file" id="impf" accept=".json,application/json" hidden></div></div>
  <div class="card"><p class="sync" style="margin:0">${esc(syncMsg)}</p><div class="acts"><button class="btn alt sm" data-act="wipe">${wipeArm?'Tap again to erase everything':'Start over from zero'}</button></div></div>`}
+
+/* ---------- reminders: calendar links and .ics ---------- */
+const APPURL='https://darkangel9754.github.io/sidequest/';
+const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
+const ct=(d,hm)=>d.replace(/-/g,'')+'T'+hm.replace(':','')+'00';
+const addMin=(hm,m)=>{const[h,mi]=hm.split(':').map(Number),x=h*60+mi+m;return String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}};
+function firstTrain(){let d=today()>P().start?today():P().start;for(let i=0;i<7;i++,d=addD(d,1))if(P().days.includes(pd(d).getDay()))return d;return d}
+const jobRule=()=>'RRULE:FREQ=WEEKLY;BYDAY='+P().days.map(i=>BYDAY[i]).join(',');
+const errRule=e=>e.rec==='w'?'RRULE:FREQ=WEEKLY':e.rec==='m'?'RRULE:FREQ=MONTHLY':'';
+const RICO_CAL="Coach Rico: Job day. Bar's on the door, in and out in 25. Open Side Hustle: "+APPURL;
+const DEE_CAL="Auntie Dee: Don't make me come over there. Open Side Hustle: "+APPURL;
+const errDay=e=>e.due<today()?today():e.due;
+function gcal(text,d,hm,mins,details,recur){const end=addMin(hm,mins),q=new URLSearchParams({action:'TEMPLATE',text,dates:ct(d,hm)+'/'+ct(end<hm?addD(d,1):d,end),details});
+ if(tz())q.set('ctz',tz());if(recur)q.set('recur',recur);return'https://calendar.google.com/calendar/render?'+q}
+const workCal=()=>gcal('Side Hustle: job day',firstTrain(),P().remind.time,30,RICO_CAL,jobRule());
+const errCal=e=>gcal('Side Hustle: '+e.title,errDay(e),P().remind.err,15,DEE_CAL,errRule(e));
+const icsEsc=t=>String(t).replace(/[\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+const fold=l=>{let o='';while(l.length>74){o+=l.slice(0,74)+'\r\n ';l=l.slice(74)}return o+l};
+function ics(){const p=P(),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Side Hustle//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ const ev=(uid,sum,d,hm,mins,desc,rr)=>{const end=addMin(hm,mins);L.push('BEGIN:VEVENT','UID:'+uid+'@sidehustle','DTSTAMP:'+st,'DTSTART:'+ct(d,hm),'DTEND:'+ct(end<hm?addD(d,1):d,end),'SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(desc));if(rr)L.push(rr);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:-PT0M','END:VALARM','END:VEVENT')};
+ ev('jobs-'+p.days.join(''),'Side Hustle: job day',firstTrain(),p.remind.time,30,RICO_CAL,jobRule());
+ openErr().forEach(e=>ev(e.id,'Side Hustle: '+e.title,errDay(e),p.remind.err,15,DEE_CAL,errRule(e)));
+ L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+
+/* ---------- backup save ---------- */
+let pendingImport=null;
+function exportSave(){const p=P();p.lastBackup=today();saveP();download('side-hustle-save-'+today()+'.json',JSON.stringify({app:'side-hustle',v:2,at:new Date().toISOString(),S}),'application/json');render()}
+function readImport(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),N=j&&j.S?j.S:j;if(!N||!N.profile||typeof N.profile!=='object'||!N.profile.stats)throw 0;
+  pendingImport={S:{profile:{...newProfile(),...N.profile},errands:N.errands||{},sessions:N.sessions||{}},at:j.at||''}}catch(e){pendingImport={err:1}}render()};r.readAsText(file)}
+function loadImport(){const N=pendingImport&&pendingImport.S;if(!N)return;
+ [...Object.keys(S.errands),...Object.keys(S.sessions)].filter(id=>!N.errands[id]&&!N.sessions[id]).forEach(del);
+ S=N;pendingImport=null;W=null;saveW();cacheSave();saveP();Object.values(S.errands).forEach(put);Object.values(S.sessions).forEach(put);decay();snapWeek();
+ const ov=$('#ov');ov.innerHTML=`<div class="passed" role="dialog" aria-label="Save loaded"><h1>SAVE LOADED</h1><div class="mname">${money(P().cash)} · ${plural(sessions().length,'job')} · Chapter ${chap()}</div><div class="extra">Welcome back. Nothing was lost.</div><div class="acts" style="justify-content:center"><button class="btn" data-act="closeov">Continue</button></div></div>`;ov.hidden=false;slam()}
+
+/* ---------- weekly news ---------- */
+const monday=d=>addD(d,-((pd(d).getDay()+6)%7));
+function snapWeek(){const p=P(),m=monday(today());if(!p.wkSnap||p.wkSnap.wk!==m){p.wkSnap={wk:m,stats:{...p.stats},rep:p.rep};saveP()}}
+function weekNews(){const p=P(),t=today(),m=monday(t),inWk=d=>!!d&&d>=m&&d<=t;
+ const ss=sessions().filter(s=>inWk(s.date)),jobs=ss.filter(s=>isMain(s.load)||s.load==='rec').length;
+ let sched=0;for(let d=m;d<=t;d=addD(d,1))if(isTrain(d))sched++;
+ const sum=e=>ss.reduce((a,s)=>a+((s.sets&&s.sets[e])||[]).reduce((b,x)=>b+(+x.v||0),0),0);
+ const push=sum('push'),pull=sum('pull'),holds=['hang','plank','sidep','hollow'].reduce((a,e)=>a+sum(e),0);
+ const hustles=Object.values(S.errands).filter(e=>e.done&&inWk(e.doneAt)).length;
+ const cash=Object.entries(p.earn||{}).filter(([d])=>inWk(d)).reduce((a,[,v])=>a+v,0);
+ const snap=p.wkSnap&&p.wkSnap.wk===m?p.wkSnap:null,gains=snap?STATS.map(([k,n])=>[n,p.stats[k]-snap.stats[k]]).filter(x=>x[1]):[];
+ const boss=(p.bossLog||[]).filter(b=>inWk(b.d)),won=boss.filter(b=>b.ok);
+ const before=sessions().filter(s=>s.date<m);let prs=0;
+ for(const e in EX){const wk=Math.max(0,...ss.flatMap(s=>((s.sets&&s.sets[e])||[]).map(x=>+x.v||0)));const old=Math.max(0,...before.flatMap(s=>((s.sets&&s.sets[e])||[]).map(x=>+x.v||0)));if(wk&&old&&wk>old)prs++}
+ const st=streak(),bk=p.lastBackup?diff(p.lastBackup,t):null,H=[];
+ if(prep())H.push(`MYSTERY HUSTLER STOCKS FRIDGE, CLEARS FLOOR SPACE; COMEBACK ${plural(diff(t,p.start),'DAY').toUpperCase()} AWAY`);
+ won.forEach(b=>H.push(b.ch<5?`BOSS DOWN! LOCAL HUSTLER CLEARS CHAPTER ${b.ch}, CITY HOLDS ITS BREATH FOR CHAPTER ${b.ch+1}`:'FINAL JOB COMPLETE. COUCH ISSUES FORMAL APOLOGY'));
+ if(boss.length>won.length)H.push('BOSS ESCAPES AGAIN; HUSTLER VOWS "NEXT TIME, FOR REAL"');
+ if(push)H.push(`LOCAL LEGEND DOES ${push} PUSH-UPS THIS WEEK`);
+ if(pull)H.push(`${plural(pull,'PULL-UP')} REPORTED; BAR ON DOOR SAYS IT IS "HOLDING UP FINE"`);
+ if(holds>=60)H.push(`${Math.round(holds/60)} MINUTES OF HANGING AND PLANKING LOGGED. WITNESSES DESCRIBE IT AS "A LOT OF STAYING STILL"`);
+ if(sched&&jobs>=sched)H.push('PERFECT WEEK: EVERY JOB DONE, COUCH FILES FOR UNEMPLOYMENT');
+ else if(sched&&!jobs)H.push(`COUCH CLAIMS ANOTHER VICTIM; SOURCES SAY COMEBACK "DEFINITELY NEXT WEEK"`);
+ if(prs)H.push(`${plural(prs,'NEW PERSONAL BEST')}; SCIENTISTS BAFFLED`);
+ if(hustles)H.push(`${plural(hustles,'ERRAND')} CLEARED; AUNTIE DEE "CAUTIOUSLY PROUD"`);
+ if(cash)H.push(`HUSTLER BANKS ${money(cash)} THIS WEEK, REFUSES TO COMMENT`);
+ if(st>=5)H.push(`HOT STREAK HITS ${st} DAYS, FIRE DEPARTMENT ON STANDBY`);
+ if(bk===null||bk>14)H.push(bk===null?'IT DESK WARNS: NO BACKUP SAVE ON FILE. STATS TAB, ONE BUTTON.':`IT DESK WARNS: LAST BACKUP SAVE WAS ${bk} DAYS AGO`);
+ if(!H.length)H.push('QUIET WEEK IN THE CITY. TOO QUIET.');
+ return{m,t,jobs,sched,push,pull,holds,hustles,cash,gains,st,boss:boss.length,won:won.length,prs,H}}
+function newsCard(){const n=weekNews();return`<div class="ban news"><span class="disp">The Weekly Grind</span><p class="head">${esc(n.H[0])}</p><div class="acts"><button class="btn" data-act="news">Read the paper</button><button class="btn alt" data-act="newsok">Got it</button></div></div>`}
+function showNews(){const n=weekNews(),ov=$('#ov'),row=(a,b)=>`<div class="nrow"><span>${a}</span><b>${b}</b></div>`;
+ ov.innerHTML=`<div class="paper" role="dialog" aria-label="Weekly news report"><div class="mast"><span class="disp">The Weekly Grind</span><small>${pd(n.m).toLocaleDateString(undefined,{month:'short',day:'numeric'})} to ${pd(n.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · Price: one push-up</small></div>
+ <div class="ticker" aria-hidden="true"><div>${n.H.map(esc).join(' &nbsp;•&nbsp; ')} &nbsp;•&nbsp; ${n.H.map(esc).join(' &nbsp;•&nbsp; ')}</div></div>
+ <h1>${esc(n.H[0])}</h1>${n.H.slice(1,4).map(x=>`<p class="sub">${esc(x)}</p>`).join('')}
+ <div class="nbox">${row('Jobs done',n.sched?n.jobs+' of '+n.sched:n.jobs)}${n.push?row('Push-ups',n.push):''}${n.pull?row('Pull-ups',n.pull):''}${n.holds?row('Hangs and holds',Math.round(n.holds/6)/10+' min'):''}${row('Errands cleared',n.hustles)}${row('Cash earned',money(n.cash))}${row('Hot Streak',plural(n.st,'day'))}${n.boss?row('Boss fights',n.won+' won of '+n.boss):''}${n.prs?row('New personal bests',n.prs):''}${n.gains.map(([k,v])=>row(k,(v>0?'+':'')+v)).join('')}</div>
+ <div class="acts" style="justify-content:center"><button class="btn" data-act="closeov">Back to work</button></div></div>`;
+ ov.hidden=false;tone(523,.15,'triangle',.12);setTimeout(()=>tone(784,.3,'triangle',.12),150)}
 
 function render(){const p=P();
  $('#cash').textContent=money(p.cash);$('#rank').textContent=RANKS[rankOf(p.rep)][1];
@@ -487,10 +702,16 @@ function finish(){const L=LOAD[W.load],p=P(),t=today(),prev=lastSession(W.load);
  if(W.note)p.notes[W.load]=W.note;else delete p.notes[W.load];
  const stat={[L.stat]:4};if(W.load==='rec')stat.sta=1;if(onSched)stat.dis=2;
  p.last[L.stat]=t;if(W.load==='rec')p.last.sta=t;
- if(W.load==='a'||W.load==='b'||W.load==='rec')p.fumble=null;
+ if(isMain(W.load)||W.load==='rec')p.fumble=null;
  const title=W.swapped?L.n+' (swapped in by Coach Rico)':L.n;
+ let base=L.pay,rep=L.rep,stars=1+(onSched?1:0)+(beatIt?1:0),head='';
+ if(L.boss){const r=bossCheck(W.load,s.sets),c=L.boss;s.boss={ok:r.ok,ch:c};put(s);p.bossLog=[...(p.bossLog||[]),{d:t,ch:c,ok:r.ok}].slice(-40);
+  if(r.ok){stat[L.stat]=6;stars=3;
+   if(c<5){p.chapter=c+1;p.chapAt=t;p.cut=c+1;if(vRank('push',p.variant.push||EX.push.dv)<vRank('push','Full'))p.variant.push='Full';if(c+1===5)p.finalTest=finalTargets();extra.unshift('CHAPTER '+(c+1)+' UNLOCKED: '+CH[c+1].n.toUpperCase())}
+   else{p.legend=(p.legend||0)+1;p.cut=6;p.finalTest=finalTargets();extra.unshift(p.legend>1?'NEW RECORDS. Final Job raised again.':'STORY COMPLETE. You are the comeback.')}}
+  else{base=LOAD[nextLoad()].pay;rep=Math.round(L.rep/3);stars=onSched?2:1;head='BOSS ESCAPED';extra.unshift(...r.out,'Paid like a normal job. Run it back next job day.')}}
  W=null;saveW();view='board';location.hash='board';
- award({title,base:L.pay,stat,rep:L.rep,stars:1+(onSched?1:0)+(beatIt?1:0),extra:[...extra,s.mins?'Time: '+plural(s.mins,'minute'):''].filter(Boolean)} );
+ award({title,head,base,stat,rep,stars,extra:[...extra,s.mins?'Time: '+plural(s.mins,'minute'):''].filter(Boolean)} );
  render()}
 function completeErrand(id){const e=S.errands[id],t=today();if(!e||e.done)return;
  e.done=true;e.doneAt=t;e.doneTs=Date.now();put(e);
@@ -512,7 +733,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'resume':view='run';render();return;
  case'bail':if(W.stage==='sore'||!Object.values(W.sets).some(x=>x.length)||W.bailArm){W=null;saveW();route();return}W.bailArm=true;render();return;
  case'sore':W.sore[b.dataset.k]=+b.dataset.v;saveW();render();return;
- case'sorego':{const s=W.sore,bad=['legs','arms','core'].filter(k=>s[k]>=4).length;W.stage='run';if((W.load==='a'||W.load==='b')&&(s.legs>=4||bad>=2)){W.swapped=true;W.load='rec'}saveW();render();scrollTo(0,0);return}
+ case'sorego':{const s=W.sore,bad=['legs','arms','core'].filter(k=>s[k]>=4).length;W.stage='run';if(LOAD[W.load].ch&&(s.legs>=4||bad>=2)){W.swapped=true;W.load='rec'}saveW();render();scrollTo(0,0);return}
  case'unswap':W.load=W.orig;W.swapped=false;W.sets={};W.ix=0;saveW();render();return;
  case'exsel':W.ix=+b.dataset.i;saveW();render();return;
  case'var':P().variant[e]=b.dataset.v;saveP();render();return;
@@ -538,6 +759,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'buyins':{const p=P(),mo=today().slice(0,7);if(p.ins>0||p.insMonth===mo)return;if(spend('Streak insurance',INS,'Your next missed job is covered.')){p.ins=1;p.insMonth=mo;saveP()}render();return}
  case'bribe':{const p=P(),f=p.fumble;if(!f)return;if(spend('Bribe the couch',BRIBE,'The couch saw nothing. Stats restored.')){for(const k in f.lost)bump(k,f.lost[k]);p.fumble=null;saveP()}render();return}
  case'insok':P().insUsed=null;saveP();render();return;
+ case'cutok':P().cut=null;saveP();render();return;
+ case'news':showNews();return;
+ case'newsok':P().newsSeen=today();saveP();render();return;
+ case'ics':download('side-hustle-reminders.ics',ics(),'text/calendar');return;
+ case'export':exportSave();return;
+ case'impgo':loadImport();render();return;
+ case'impno':pendingImport=null;render();return;
  case'day':{const d=+b.dataset.d,p=P();p.days=p.days.includes(d)?p.days.filter(x=>x!==d):[...p.days,d].sort();saveP();render();return}
  case'wipe':if(!wipeArm){wipeArm=true;render();return}
   [...Object.keys(S.errands),...Object.keys(S.sessions)].forEach(del);S={profile:newProfile(),errands:{},sessions:{}};saveP();W=null;saveW();wipeArm=false;render();return;
@@ -548,17 +776,19 @@ document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='addin'){const r=parse(t.value),p=$('#prev');if(p)p.textContent=t.value.trim()?`${r.title||'…'} · due ${fmtDue(r.due).toLowerCase()} · ${PRI[r.pri][0]} · ${money(PRI[r.pri][1]+r.items.length*10)}${r.rec?' · '+(r.rec==='w'?'weekly':'monthly'):''}${r.items.length?' · '+plural(r.items.length,'loot item'):''}`:'Try "groceries tomorrow: eggs, rice, spinach", "pay rent monthly hot", or "return package by sat".'}});
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;if(ev.target.id==='mkn'||ev.target.id==='mkp'){const b=document.querySelector('[data-act=mkadd]');if(b)b.click()}if(ev.target.id==='addin')addErrand();if(ev.target.id==='lootin'){const b=document.querySelector('[data-act=lootadd]');if(b)b.click()}});
 document.addEventListener('change',ev=>{const t=ev.target;
- if(t.dataset.ch==='start'&&t.value){const p=P(),v=t.value;p.start=v;if(v>today())p.last={str:v,sta:v,flx:v};if(p.decayed<v&&v<=today())p.decayed=v;p.fumble=null;saveP();render();return}
+ if(t.id==='impf'&&t.files&&t.files[0]){readImport(t.files[0]);t.value='';return}
+ if((t.dataset.ch==='rtime'||t.dataset.ch==='etime')&&t.value){P().remind={...P().remind,[t.dataset.ch==='rtime'?'time':'err']:t.value};saveP();render();return}
+ if(t.dataset.ch==='start'&&t.value){const p=P(),v=t.value;if(v!==p.start){p.chapter=1;p.chapAt=null;p.cut=null;p.finalTest=null}p.start=v;if(v>today())p.last={str:v,sta:v,flx:v};if(p.decayed<v&&v<=today())p.decayed=v;p.fumble=null;saveP();render();return}
  const x=S.errands[t.dataset.id];if(!x)return;
  if(t.dataset.ch==='edue'&&t.value){x.due=t.value;put(x);render()}
  if(t.dataset.ch==='erec'){x.rec=t.value;put(x);render()}});
 addEventListener('hashchange',route);
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.how){d.open?howOpen.add(d.dataset.how):howOpen.delete(d.dataset.how)}},true);
 
-cacheLoad();if(!S.profile)S.profile=newProfile();decay();
+cacheLoad();if(!S.profile)S.profile=newProfile();decay();snapWeek();
 if(W&&!LOAD[W.load])W=null;
 route();connect();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){decay();if(view!=='run')render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){decay();snapWeek();if(view!=='run')render()}});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
