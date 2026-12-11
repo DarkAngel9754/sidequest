@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Side Hustle</title>
-<meta name="claude:search" content="A personal quest tracker that turns home workouts and errands into crime-movie style missions. You run bodyweight workout jobs with a soreness check and last-time numbers, add errands in one line, and earn fake cash, stats and a hot streak. Sunset pink and teal phone-style app with chunky italic headlines and a Mission Passed screen. A gamified habit tracker and to-do list.">
+<meta name="claude:search" content="A personal quest tracker that turns home workouts and errands into crime-movie style missions. You run bodyweight workout jobs with a soreness check and last-time numbers, add errands in one line, earn fake cash, stats and a hot streak, and spend the cash on your own rewards in a shop. Sunset pink and teal phone-style app with chunky italic headlines and a Mission Passed screen. A gamified habit tracker and to-do list.">
 <meta name="theme-color" content="#ff5f8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -121,6 +121,7 @@ input[type=text],input[type=date],select{font:16px Rubik,sans-serif;min-height:4
   <a href="#board" data-v="board"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Board</a>
   <a href="#jobs" data-v="jobs"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Jobs</a>
   <a href="#hustles" data-v="hustles"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Hustles</a>
+  <a href="#market" data-v="market"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.6"/></svg>Market</a>
   <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Stats</a>
 </nav>
 <div class="ov" id="ov" hidden></div>
@@ -170,12 +171,14 @@ const LOAD={
  rec:{n:'Recovery Run',ex:[['walk',1],['hip',2],['ham',2],['child',1]],stat:'flx',pay:400,rep:40},
  walk:{n:'Getaway Walk',ex:[['brisk',1]],stat:'sta',pay:250,rep:25}
 };
+const BRIBE=1500,INS=2000;
+const PRESETS=[['Fancy coffee',600],['Dessert of choice',900],['Lazy Sunday pass',1500],['Takeout night',4000],['Movie night',5000],['Skip one chore, guilt free',3000],['New workout top',20000],['Resistance band set',25000],['New sneakers',45000]];
 const ENC=[['20 push-ups before 9 PM, any split, any variation','str'],['10 minute walk, phone in your pocket','sta'],['5 minutes of stretching while something cooks','flx'],['Two big glasses of water before lunch','dis'],['Hit 8,000 steps today','sta'],['Protein with every meal today','dis'],['3 dead hangs of 15 seconds whenever you pass the bar','str'],['Tidy one drawer or shelf for 10 minutes','hus']];
 
 /* ---------- storage: claude db if present, phone storage always ---------- */
 const LS='sidehustle.v1',LSD='sidehustle.draft';
 let S={profile:null,errands:{},sessions:{}},db=null,uid=null,cloud=false,syncMsg='Saved on this phone';
-const newProfile=()=>{const t=today();return{id:'profile',v:1,cash:0,rep:0,stats:{str:20,sta:20,flx:20,hus:20,dis:20},last:{str:t,sta:t,flx:t},start:t,days:[1,3,5],passed:[],decayed:t,enc:{},cleared:[],variant:{},notes:{},fumble:null}};
+const newProfile=()=>{const t=today();return{id:'profile',v:1,cash:0,rep:0,stats:{str:20,sta:20,flx:20,hus:20,dis:20},last:{str:t,sta:t,flx:t},start:t,days:[1,3,5],passed:[],decayed:t,enc:{},cleared:[],variant:{},notes:{},fumble:null,market:[],buys:[],ins:0,insMonth:'',covered:[]}};
 const cacheSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const cacheLoad=()=>{try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.profile)S={profile:{...newProfile(),...j.profile},errands:j.errands||{},sessions:j.sessions||{}}}catch(e){}};
 const chain={};
@@ -206,7 +209,7 @@ const sessDays=()=>new Set(sessions().map(s=>s.date));
 const week=()=>Math.floor(diff(P().start,today())/7)+1;
 const legSets=()=>Math.min(4,1+week());
 const rankOf=r=>{let i=0;RANKS.forEach((x,j)=>{if(r>=x[0])i=j});return i};
-function streak(){const p=P(),set=new Set(p.passed);let n=0,d=today();if(!set.has(d))d=addD(d,-1);
+function streak(){const p=P(),set=new Set([...p.passed,...(p.covered||[])]);let n=0,d=today();if(!set.has(d))d=addD(d,-1);
  for(let i=0;i<200&&d>=p.start;i++,d=addD(d,-1)){if(set.has(d))n++;else if(isTrain(d))break}return n}
 const flames=()=>Math.min(5,streak());
 const nextLoad=()=>sessions().filter(s=>s.load==='a'||s.load==='b').length%2?'b':'a';
@@ -222,7 +225,7 @@ function decay(){const p=P(),t=today(),sd=sessDays(),lost={},missed=[];
  if(p.decayed>=t)return;
  for(let x=p.decayed;x<t;x=addD(x,1)){
   for(const k in TH)if(diff(p.last[k],x)>=TH[k]){bump(k,-1);lost[k]=(lost[k]||0)+1}
-  if(x>=p.start&&isTrain(x)&&!sd.has(x)){bump('dis',-3);lost.dis=(lost.dis||0)+3;missed.push(x)}
+  if(x>=p.start&&isTrain(x)&&!sd.has(x)){if(p.ins>0){p.ins--;p.covered=[...(p.covered||[]),x].slice(-30);p.insUsed=x}else{bump('dis',-3);lost.dis=(lost.dis||0)+3;missed.push(x)}}
   if(Object.values(S.errands).some(e=>e.due<x&&(!e.done||e.doneAt>x))){bump('hus',-1);lost.hus=(lost.hus||0)+1}
  }
  p.decayed=t;
@@ -330,7 +333,8 @@ function vBoard(){const t=today(),p=P(),key=nextLoad(),L=LOAD[key],enc=encToday(
  let h='';
  if(W)h+=`<div class="ban"><span class="disp">Job in progress</span><p>${esc(LOAD[W.load].n)} is still open.</p><div class="acts"><button class="btn" data-act="resume">Back to the job</button></div></div>`;
  if(p.fumble){const f=p.fumble,ls=Object.entries(f.lost).map(([k,n])=>STATS.find(s=>s[0]===k)[1]+' -'+n).join(', ');
-  h+=`<div class="ban"><span class="disp">Busted by the couch</span><p>${f.days.length?'You skipped the job on '+f.days.map(d=>DOW[pd(d).getDay()]).join(', ')+'. ':''}Stats took a hit: ${esc(ls)}. Your cash is safe. It always is.</p><div class="acts">${isTrain(t)&&!doneToday()?'<button class="btn" data-act="start" data-k="'+key+'">Get it back today</button>':''}<button class="btn alt" data-act="unfumble">Shake it off</button></div></div>`}
+  h+=`<div class="ban"><span class="disp">Busted by the couch</span><p>${f.days.length?'You skipped the job on '+f.days.map(d=>DOW[pd(d).getDay()]).join(', ')+'. ':''}Stats took a hit: ${esc(ls)}. Your cash is safe. It always is.</p><div class="acts">${isTrain(t)&&!doneToday()?'<button class="btn" data-act="start" data-k="'+key+'">Get it back today</button>':''}${p.cash>=BRIBE?`<button class="btn alt" data-act="bribe">Bribe the couch · ${money(BRIBE)}</button>`:''}<button class="btn alt" data-act="unfumble">Shake it off</button></div></div>`}
+ if(p.insUsed){h+=`<div class="ban"><span class="disp">Insurance paid out</span><p>You missed the job on ${DOW[pd(p.insUsed).getDay()]}, but your Streak insurance covered it. Hot Streak still lit, no stat hit.</p><div class="acts"><button class="btn alt" data-act="insok">Nice</button></div></div>`}
  h+=`<h2>Today's heist board</h2><p class="mut">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}${p.cleared.includes(t)?' · Board cleared':''}</p>`;
  if(isTrain(t))h+=doneToday()?`<div class="card"><h3>Job done for today</h3><p class="mut">Next job: ${esc(L.n)}. Go be smug about it.</p></div>`
   :`<div class="card"><span class="mut">Job · $500 · Coach Rico</span><h3>${esc(L.n)}</h3><p class="mut">${plan0(key)}</p><div class="obj">Objective: Do the damage report, then start the job</div><div class="acts"><button class="btn" data-act="start" data-k="${key}">Start job</button></div></div>`;
@@ -383,6 +387,21 @@ function vHustles(){const t=today(),open=openErr().sort((a,b)=>a.due<b.due?-1:a.
  <p class="mut" id="prev" style="margin:8px 0 0">Try "groceries tomorrow: eggs, rice, spinach", "pay rent monthly hot", or "return package by sat".</p></div>
  ${sec('Heat on you',late)}${sec('Today',now)}${sec('Coming up',soon)}${!open.length?'<p class="mut">No open hustles. Suspiciously clean record.</p>':''}${sec('Recently done',done)}`}
 
+function vMarket(){const p=P(),mo=today().slice(0,7),insBlocked=p.ins>0||p.insMonth===mo;
+ const item=(m,i)=>`<div class="er"><div class="eb"><b>${esc(m.n)}</b><small>${money(m.p)}${m.c?' · bought '+plural(m.c,'time'):''}</small></div><button class="btn sm ${p.cash>=m.p?'':'alt'}" data-act="mkbuy" data-i="${i}" ${p.cash>=m.p?'':'disabled'}>${buyArm===i?'Tap to confirm':'Buy'}</button><button class="pill low" data-act="mkdel" data-i="${i}" aria-label="Remove reward">${delArm==='m'+i?'Sure?':'×'}</button></div>`;
+ const unused=PRESETS.filter(x=>!p.market.some(m=>m.n===x[0]));
+ return`<h2>Black Market</h2><p class="mut">Real rewards, fake prices. You set them, you earn them. You have ${money(p.cash)}.</p>
+ <div class="card">${p.market.length?p.market.map(item).join(''):'<p class="mut" style="margin:0">No rewards yet. Add your own below or tap an idea.</p>'}</div>
+ <div class="card"><span class="mut">Add a reward</span><div class="addrow" style="margin-top:6px;flex-wrap:wrap"><input type="text" id="mkn" style="flex-basis:100%" placeholder="Takeout night" autocomplete="off"><input type="text" id="mkp" inputmode="numeric" placeholder="$ price" style="max-width:7.5em"><button class="btn" data-act="mkadd">Add</button></div>
+ ${unused.length?`<div class="chips">${unused.map(x=>`<button class="chip" data-act="preset" data-n="${esc(x[0])}" data-p="${x[1]}">${esc(x[0])} ${money(x[1])}</button>`).join('')}</div>`:''}</div>
+ <h2>Power-ups</h2>
+ <div class="card"><span class="mut">${money(INS)} · one a month</span><h3>Streak insurance</h3><p class="mut" style="margin:0">Covers the next job you miss: no Discipline hit, and your Hot Streak stays lit. It kicks in on its own.${p.ins>0?' <b>You have one active.</b>':''}</p><div class="acts"><button class="btn teal sm" data-act="buyins" ${insBlocked||p.cash<INS?'disabled':''}>${p.ins>0?'Active':p.insMonth===mo?'Bought this month':'Buy insurance'}</button></div></div>
+ <div class="card"><span class="mut">${money(BRIBE)}</span><h3>Bribe the couch</h3><p class="mut" style="margin:0">${p.fumble?'Wipes your current "Busted by the couch" penalty and gives the lost stats back.':'Nothing to bribe right now. Shows up when the couch catches you skipping.'}</p><div class="acts"><button class="btn teal sm" data-act="bribe" ${p.fumble&&p.cash>=BRIBE?'':'disabled'}>Pay the couch</button></div></div>
+ ${p.buys.length?`<h2>Receipts</h2><div class="card">${p.buys.slice().reverse().slice(0,10).map(b=>`<div class="er"><div class="eb"><b>${esc(b.n)}</b><small>${fmtDue(b.d)} · ${money(b.p)}</small></div></div>`).join('')}</div>`:''}`}
+let buyArm=null;
+function spend(n,price,line){const p=P();if(p.cash<price)return false;p.cash-=price;p.buys=[...p.buys,{n,p:price,d:today()}].slice(-40);saveP();
+ const ov=$('#ov');ov.innerHTML=`<div class="passed" role="dialog" aria-label="Purchase"><h1>SCORE!</h1><div class="mname">${esc(n)}</div><div class="tick" style="color:#ff6b93">-${money(price)}</div><div class="extra">${esc(line)}</div><div class="acts" style="justify-content:center"><button class="btn" data-act="closeov">Continue</button></div></div>`;
+ ov.hidden=false;tone(988,.12,'square',.12);setTimeout(()=>tone(1319,.35,'square',.12),120);return true}
 function vStats(){const p=P(),r=rankOf(p.rep),nx=RANKS[r+1],sw=sessions();
  return`<h2>Stats</h2><div class="card">${STATS.map(([k,n])=>`<div class="srow"><span>${n}</span><div class="bar"><i style="width:${p.stats[k]}%"></i></div><span>${p.stats[k]}</span></div>`).join('')}
  <p class="mut" style="margin:6px 0 0">Stats drop when you skip: Strength and Stamina after 7 days off, Flexibility after 10, Hustle while errands are late, Discipline when you miss a job. Cash never goes down.</p></div>
@@ -395,10 +414,10 @@ function render(){const p=P();
  $('#cash').textContent=money(p.cash);$('#rank').textContent=RANKS[rankOf(p.rep)][1];
  const f=flames();$('#flames').innerHTML=[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<=f?'on':''}">${FLAME}</svg>`).join('')+`<span style="margin-left:6px">${f>=5?'x1.5 cash':'Hot Streak'}</span>`;
  const v=W&&view==='run'?'run':view;
- $('#main').innerHTML=v==='run'?vRun():v==='jobs'?vJobs():v==='hustles'?vHustles():v==='stats'?vStats():vBoard();
+ $('#main').innerHTML=v==='run'?vRun():v==='jobs'?vJobs():v==='hustles'?vHustles():v==='stats'?vStats():v==='market'?vMarket():vBoard();
  document.querySelectorAll('.dock a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
 }
-function route(){const h=location.hash.slice(1);view=['board','jobs','hustles','stats'].includes(h)?h:'board';render();scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=['board','jobs','hustles','market','stats'].includes(h)?h:'board';render();scrollTo(0,0)}
 
 /* ---------- actions ---------- */
 function startJob(k){W={load:k,orig:k,stage:k==='walk'?'run':'sore',sore:{},sets:{},inp:{},ix:0,note:'',t0:Date.now()};if(k==='walk')W.sore={legs:1,arms:1,core:1};saveW();view='run';render();scrollTo(0,0)}
@@ -429,7 +448,7 @@ function addErrand(){const inp=$('#addin');if(!inp||!inp.value.trim())return;con
  const e={id:'e_'+rid(),kind:'e',...r,done:false,created:Date.now()};S.errands[e.id]=e;put(e);render();const n=$('#addin');if(n)n.focus()}
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,e=b.dataset.e;ac();
- if(a!=='wipe')wipeArm=false;if(a!=='edel')delArm=null;
+ if(a!=='wipe')wipeArm=false;if(a!=='edel'&&a!=='mkdel')delArm=null;if(a!=='mkbuy')buyArm=null;
  switch(a){
  case'closeov':$('#ov').hidden=true;break;
  case'rskip':stopRest();break;
@@ -457,6 +476,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'lootadd':{const i=$('#lootin');if(!i.value.trim())return;const x=S.errands[id];x.items=[...(x.items||[]),{n:i.value.trim(),got:false}];put(x);render();const n=$('#lootin');if(n)n.focus();return}
  case'edel':if(delArm===id){delete S.errands[id];del(id);openId=null;delArm=null}else delArm=id;render();return;
  case'add':addErrand();return;
+ case'mkadd':{const n=$('#mkn').value.trim(),pr=Math.round(+$('#mkp').value.replace(/[^0-9.]/g,''));if(!n||!pr)return;P().market=[...P().market,{n,p:pr,c:0}];saveP();render();return}
+ case'preset':P().market=[...P().market,{n:b.dataset.n,p:+b.dataset.p,c:0}];saveP();render();return;
+ case'mkdel':{const i=+b.dataset.i;if(delArm==='m'+i){P().market=P().market.filter((_,j)=>j!==i);delArm=null}else delArm='m'+i;saveP();render();return}
+ case'mkbuy':{const i=+b.dataset.i,m=P().market[i];if(buyArm!==i){buyArm=i;render();return}buyArm=null;if(spend(m.n,m.p,pick(['Now go enjoy it. That is an order.','Earned, not given.','Auntie Dee approves. Mostly.'],m.n+Date.now()))){m.c=(m.c||0)+1;saveP()}render();return}
+ case'buyins':{const p=P(),mo=today().slice(0,7);if(p.ins>0||p.insMonth===mo)return;if(spend('Streak insurance',INS,'Your next missed job is covered.')){p.ins=1;p.insMonth=mo;saveP()}render();return}
+ case'bribe':{const p=P(),f=p.fumble;if(!f)return;if(spend('Bribe the couch',BRIBE,'The couch saw nothing. Stats restored.')){for(const k in f.lost)bump(k,f.lost[k]);p.fumble=null;saveP()}render();return}
+ case'insok':P().insUsed=null;saveP();render();return;
  case'day':{const d=+b.dataset.d,p=P();p.days=p.days.includes(d)?p.days.filter(x=>x!==d):[...p.days,d].sort();saveP();render();return}
  case'wipe':if(!wipeArm){wipeArm=true;render();return}
   [...Object.keys(S.errands),...Object.keys(S.sessions)].forEach(del);S={profile:newProfile(),errands:{},sessions:{}};saveP();W=null;saveW();wipeArm=false;render();return;
@@ -465,7 +491,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
 document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='note'&&W){W.note=t.value;saveW()}
  if(t.id==='addin'){const r=parse(t.value),p=$('#prev');if(p)p.textContent=t.value.trim()?`${r.title||'…'} · due ${fmtDue(r.due).toLowerCase()} · ${PRI[r.pri][0]} · ${money(PRI[r.pri][1]+r.items.length*10)}${r.rec?' · '+(r.rec==='w'?'weekly':'monthly'):''}${r.items.length?' · '+plural(r.items.length,'loot item'):''}`:'Try "groceries tomorrow: eggs, rice, spinach", "pay rent monthly hot", or "return package by sat".'}});
-document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;if(ev.target.id==='addin')addErrand();if(ev.target.id==='lootin'){const b=document.querySelector('[data-act=lootadd]');if(b)b.click()}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;if(ev.target.id==='mkn'||ev.target.id==='mkp'){const b=document.querySelector('[data-act=mkadd]');if(b)b.click()}if(ev.target.id==='addin')addErrand();if(ev.target.id==='lootin'){const b=document.querySelector('[data-act=lootadd]');if(b)b.click()}});
 document.addEventListener('change',ev=>{const t=ev.target,x=S.errands[t.dataset.id];if(!x)return;
  if(t.dataset.ch==='edue'&&t.value){x.due=t.value;put(x);render()}
  if(t.dataset.ch==='erec'){x.rec=t.value;put(x);render()}});
