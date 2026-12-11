@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Side Hustle</title>
-<meta name="claude:search" content="A personal quest tracker that turns home workouts and errands into crime-movie style missions. You run bodyweight workout jobs with a soreness check and last-time numbers, add errands in one line, earn fake cash, stats and a hot streak, spend the cash on your own rewards in a shop, and set a Day 1 start date with a prep countdown. Sunset pink and teal phone-style app with chunky italic headlines and a Mission Passed screen. A gamified habit tracker and to-do list.">
+<meta name="claude:search" content="A personal quest tracker that turns home workouts and errands into crime-movie style missions. You run bodyweight workout jobs with a soreness check and last-time numbers, add errands in one line, earn fake cash, stats and a hot streak, spend the cash on your own rewards in a shop, set a Day 1 start date with a prep countdown, and read form guides for each exercise. Sunset pink and teal phone-style app with chunky italic headlines and a Mission Passed screen. A gamified habit tracker and to-do list.">
 <meta name="theme-color" content="#ff5f8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -106,6 +106,7 @@ input[type=text],input[type=date],select{font:16px Rubik,sans-serif;min-height:4
 .rest .go{color:var(--gold);transform:skew(-8deg)}
 .rest .acts{justify-content:center}
 .rest .btn.alt{color:#fff;border-color:#5a3050}
+.how{margin:8px 0}.how summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:40px;display:flex;align-items:center}.how ul{margin:4px 0 8px;padding-left:20px}.how li{margin:2px 0}.how b{display:block;margin-top:6px;font-size:14px}.how p b{display:inline}
 .sync{font-size:13px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:380px){.srow{grid-template-columns:6.5em minmax(0,1fr) 2.2em}.hud .cash{font-size:26px}}
@@ -173,6 +174,55 @@ const LOAD={
 };
 const BRIBE=1500,INS=2000;
 const PRESETS=[['Fancy coffee',600],['Dessert of choice',900],['Lazy Sunday pass',1500],['Takeout night',4000],['Movie night',5000],['Skip one chore, guilt free',3000],['New workout top',20000],['Resistance band set',25000],['New sneakers',45000]];
+const HOW={
+ push:{set:['Hands a bit wider than your shoulders, fingers spread.','Body in one straight line from head to heels (or knees on the knee version).'],
+  do:['Squeeze your glutes and brace your stomach like someone is about to poke it.','Lower your chest toward your hands, elbows angled back at about 45 degrees, not flared straight out.','Go down until your chest is a fist or two above the surface, then push the floor away.','Breathe in on the way down, out on the way up.'],
+  avoid:['Hips sagging or piking up.','Elbows flaring out to the sides, which is hard on the shoulders.','Half reps. A smaller full rep beats a big half rep.'],
+  easy:'Wall, then incline (hands on a counter or sturdy table), then knees.',hard:'Full push-ups, then slow 3 second lowering, then feet raised.'},
+ hang:{set:['Grab the bar with palms facing away, hands just outside shoulder width.','Use a step or chair to get up. Do not jump to the bar.'],
+  do:['Hang with arms straight, shoulders gently pulled down away from your ears, not shrugged up.','Keep legs together and still, with your core lightly tight so you do not swing.','Breathe slowly. Step down before your grip fails completely.'],
+  avoid:['Dropping off the bar. Step down to the chair instead.','Letting shoulders creep up to your ears for the whole hang.','Holding through sharp shoulder or elbow pain.'],
+  easy:'Keep your toes lightly on the chair to take some weight.',hard:'Longer hangs, then scapular pulls: from a hang, pull your shoulders down without bending your arms.'},
+ squat:{set:['Feet about shoulder width apart, toes turned out a little.','For the chair version, stand in front of a sturdy chair.'],
+  do:['Push your hips back like you are sitting down, then bend your knees.','Keep your chest up and your weight across the whole foot, heels down.','Knees track in line with your toes.','Lightly touch the chair (or go to a comfortable depth), then stand by pushing through your feet.'],
+  avoid:['Knees caving inward.','Heels lifting off the floor.','Going to failure. Stop with 2 or 3 reps left, which matters a lot for your soreness.'],
+  easy:'Higher chair, or hold a door frame for balance.',hard:'Full squats, then a 3 second pause at the bottom.'},
+ bridge:{set:['Lie on your back, knees bent, feet flat and hip width apart, about a hand length from your glutes.','Arms flat by your sides.'],
+  do:['Press through your heels and squeeze your glutes to lift your hips.','Stop when your body is a straight line from shoulders to knees.','Hold for one second at the top, then lower slowly.'],
+  avoid:['Arching your lower back to get higher. The glutes do the work, not the back.','Pushing through your toes.','Rushing the reps.'],
+  easy:'Smaller range, or a pause at the bottom between reps.',hard:'2 second hold at the top, then single-leg bridges.'},
+ plank:{set:['Forearms on the floor, elbows under your shoulders.','On knees for the easier version, toes for full.'],
+  do:['Make a straight line from head to knees or heels.','Squeeze glutes, brace your stomach, and gently pull your elbows toward your toes.','Breathe normally the whole time.'],
+  avoid:['Hips sagging, which strains the lower back.','Hips piked high.','Holding your breath.'],
+  easy:'Knees down, or a shorter hold.',hard:'Full plank, then longer holds.'},
+ bird:{set:['On hands and knees: hands under shoulders, knees under hips.','Back flat like a tabletop.'],
+  do:['Slowly reach one arm forward and the opposite leg back until both are level with your body.','Pause for 2 seconds, keeping hips square to the floor.','Return slowly and switch sides. That is one rep each side.'],
+  avoid:['Twisting your hips or lifting the leg too high.','Rushing. Slow is the point.'],
+  easy:'Move only the arm, or only the leg.',hard:'Hold 5 seconds each rep.'},
+ walk:{set:['Comfortable shoes. Inside or outside both count.'],
+  do:['Walk at a pace where you could still chat.','Let your arms swing naturally and stand tall.'],
+  avoid:['Turning it into a workout. This one is for recovery.'],
+  easy:'5 minutes.',hard:'This is a recovery walk, so keep it easy.'},
+ hip:{set:['Kneel on one knee with a pillow under it, the other foot flat in front of you.'],
+  do:['Tuck your hips slightly under and squeeze the glute of the kneeling side.','Gently shift forward until you feel a stretch at the front of the hip.','Hold, breathe, then switch sides.'],
+  avoid:['Arching your lower back to fake the stretch.','Bouncing.'],
+  easy:'Smaller lean forward.',hard:'Reach the same-side arm overhead.'},
+ ham:{set:['Sit with one leg straight and the other bent, or lie on your back with a towel around one foot.'],
+  do:['Keep your back long and hinge forward from the hips, or pull the straight leg up with the towel.','Stop at a mild stretch at the back of the thigh, not pain.','Breathe slowly and relax into it.'],
+  avoid:['Rounding your back to reach your toes.','Bouncing or forcing it.'],
+  easy:'Bend the knee slightly.',hard:'Hold longer, not deeper.'},
+ child:{set:['Kneel, big toes together, knees apart.'],
+  do:['Sit your hips back toward your heels and walk your hands forward.','Rest your forehead on the floor or a pillow.','Breathe slowly into your back.'],
+  avoid:['Forcing your hips down if knees complain. Put a pillow under them.'],
+  easy:'Pillow under your hips or chest.',hard:'Walk your hands to one side, then the other.'},
+ brisk:{set:['Comfortable shoes. Outside is best.'],
+  do:['Walk fast enough that talking takes a little effort, but you are not out of breath.','Stand tall and swing your arms.'],
+  avoid:['Starting too fast. Ease in for the first few minutes.'],
+  easy:'10 minutes, or a slower pace.',hard:'Add a hill, or go longer.'}
+};
+const howBox=e=>{const h=HOW[e];if(!h)return'';const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+ return`<details class="how" data-how="${e}" ${howOpen.has(e)?'open':''}><summary>How to do it</summary><b>Setup</b>${li(h.set)}<b>The move</b>${li(h.do)}<b>Watch out for</b>${li(h.avoid)}<p><b>Easier:</b> ${h.easy}<br><b>Harder:</b> ${h.hard}</p><p class="mut">Sharp pain means stop. Mild burn and effort are fine.</p></details>`};
+const howOpen=new Set();
 const ENC=[['20 push-ups before 9 PM, any split, any variation','str'],['10 minute walk, phone in your pocket','sta'],['5 minutes of stretching while something cooks','flx'],['Two big glasses of water before lunch','dis'],['Hit 8,000 steps today','sta'],['Protein with every meal today','dis'],['3 dead hangs of 15 seconds whenever you pass the bar','str'],['Tidy one drawer or shelf for 10 minutes','hus']];
 
 /* ---------- storage: claude db if present, phone storage always ---------- */
@@ -363,7 +413,7 @@ function vRun(){const L=LOAD[W.load];
  pl.forEach((x,i)=>{const E=EX[x.e],mine=W.sets[x.e]||[],on=W.ix===i,g=ghost(x.e),lastS=lastFor(x.e),beatIt=lastS&&mine.length&&mine[mine.length-1].v>Math.max(...lastS.sets[x.e].map(s=>s.v));
   h+=`<div class="ex ${on?'on':''}"><div class="exh" data-act="exsel" data-i="${i}"><h3>${E.n}</h3><span class="mut">${mine.length}/${x.c} sets</span></div>`;
   if(!on){h+=mine.length?`<div class="sets">${mine.map(s=>`<span>${s.v}</span>`).join('')}</div>`:'';h+='</div>';return}
-  h+=`<div class="mut">${E.goal}</div>${g?`<div class="ghost ${beatIt?'beat':''}">${esc(g)}${beatIt?' · Beat it!':''}</div>`:''}`;
+  h+=`<div class="mut">${E.goal}</div>${howBox(x.e)}${g?`<div class="ghost ${beatIt?'beat':''}">${esc(g)}${beatIt?' · Beat it!':''}</div>`:''}`;
   if(E.v)h+=`<div class="chips">${E.v.map(v=>`<button class="chip ${variantOf(x.e)===v?'on':''}" data-act="var" data-e="${x.e}" data-v="${v}">${v}</button>`).join('')}</div>`;
   if(mine.length)h+=`<div class="sets">${mine.map(s=>`<span>${s.v} ${UNIT[E.t]}</span>`).join('')}</div>`;
   if(hold&&hold.e===x.e)h+=`<div class="step"><span class="val" id="holdt">0</span><span class="mut">seconds holding</span></div><div class="acts"><button class="btn" data-act="holdstop" data-e="${x.e}">Stop and log</button></div>`;
@@ -378,6 +428,7 @@ function vRun(){const L=LOAD[W.load];
 function vJobs(){let h='<h2>Loadouts</h2><p class="mut">Chapter 1 rotates Push & Hang and Bridge & Brace, 3 days a week. Every job starts with a damage report.</p>';
  for(const k in LOAD){const L=LOAD[k],ls=lastSession(k);
   h+=`<div class="card"><span class="mut">${money(L.pay)} · ${ls?'Last run '+fmtDue(ls.date).toLowerCase():'Never run'}${k===nextLoad()?' · Up next':''}</span><h3>${L.n}</h3><p class="mut">${plan0(k)}</p>${P().notes[k]?`<p class="mut">Note: ${esc(P().notes[k])}</p>`:''}<div class="acts"><button class="btn ${k==='a'||k==='b'?'':'teal'} sm" data-act="start" data-k="${k}">Start</button></div></div>`}
+ h+=`<h2>Exercise guide</h2><div class="card">${Object.keys(EX).map(e=>`<div class="er" style="display:block"><b>${EX[e].n}</b><div class="mut">${EX[e].goal}</div>${howBox(e)}</div>`).join('')}</div>`;
  h+='<h2>Criminal record</h2>';const rows=Object.keys(EX).filter(e=>lastFor(e));
  h+=rows.length?`<div class="card">${rows.map(e=>{const s=sessions().filter(x=>x.sets&&x.sets[e]).slice(-4);return`<div class="er"><div class="eb"><b>${EX[e].n}</b><small>Best ${bestFor(e)} ${UNIT[EX[e].t]} · Recent: ${s.map(x=>Math.max(...x.sets[e].map(y=>y.v))).join(', ')}</small></div></div>`}).join('')}</div>`:'<p class="mut">No record yet. Finish a job and your numbers land here.</p>';
  return h}
@@ -502,6 +553,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.ch==='edue'&&t.value){x.due=t.value;put(x);render()}
  if(t.dataset.ch==='erec'){x.rec=t.value;put(x);render()}});
 addEventListener('hashchange',route);
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.how){d.open?howOpen.add(d.dataset.how):howOpen.delete(d.dataset.how)}},true);
 
 cacheLoad();if(!S.profile)S.profile=newProfile();decay();
 if(W&&!LOAD[W.load])W=null;
