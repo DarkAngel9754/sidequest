@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Side Hustle</title>
-<meta name="claude:search" content="A personal quest tracker that turns home workouts and errands into crime-movie style missions. You run bodyweight workout jobs with a soreness check and last-time numbers, add errands in one line, earn fake cash, stats and a hot streak, and spend the cash on your own rewards in a shop. Sunset pink and teal phone-style app with chunky italic headlines and a Mission Passed screen. A gamified habit tracker and to-do list.">
+<meta name="claude:search" content="A personal quest tracker that turns home workouts and errands into crime-movie style missions. You run bodyweight workout jobs with a soreness check and last-time numbers, add errands in one line, earn fake cash, stats and a hot streak, spend the cash on your own rewards in a shop, and set a Day 1 start date with a prep countdown. Sunset pink and teal phone-style app with chunky italic headlines and a Mission Passed screen. A gamified habit tracker and to-do list.">
 <meta name="theme-color" content="#ff5f8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -203,11 +203,12 @@ async function connect(){
 
 /* ---------- rules ---------- */
 const P=()=>S.profile;
-const isTrain=d=>P().days.includes(pd(d).getDay());
+const isTrain=d=>d>=P().start&&P().days.includes(pd(d).getDay());
+const prep=()=>today()<P().start;
 const sessions=()=>Object.values(S.sessions).sort((a,b)=>a.ts-b.ts);
 const sessDays=()=>new Set(sessions().map(s=>s.date));
 const week=()=>Math.floor(diff(P().start,today())/7)+1;
-const legSets=()=>Math.min(4,1+week());
+const legSets=()=>Math.max(2,Math.min(4,1+week()));
 const rankOf=r=>{let i=0;RANKS.forEach((x,j)=>{if(r>=x[0])i=j});return i};
 function streak(){const p=P(),set=new Set([...p.passed,...(p.covered||[])]);let n=0,d=today();if(!set.has(d))d=addD(d,-1);
  for(let i=0;i<200&&d>=p.start;i++,d=addD(d,-1)){if(set.has(d))n++;else if(isTrain(d))break}return n}
@@ -312,12 +313,13 @@ const sms=(who,name,text)=>`<div class="sms"><span class="av ${who}">${{rico:'R'
 function texts(){const t=today(),out=[],L=LOAD[nextLoad()];
  if(isTrain(t)&&!doneToday())out.push(sms('rico','Coach Rico',esc(pick([`Yo. Bar's on the door. ${L.n} today, in and out in 25.`,`Got a job for you: ${L.n}. Nothing fancy. Just show up.`,`${L.n}. You, the floor, the bar. Let's go.`],t))+' '+esc(`Leg dose this week is ${legSets()} sets. Stop with 2 or 3 reps in the tank.`)));
  else if(isTrain(t))out.push(sms('rico','Coach Rico',esc(pick(["Job's done. Rest is part of the plan, don't get cute.","Clean work today. Eat something with protein in it.","That's a wrap. Same time next job."],t))));
+ else if(prep())out.push(sms('rico','Coach Rico',esc(pick(["Not started yet, and that's fine. Sleep well, eat real food, buy the snacks you'll want after a job.","Prep time. Clear a spot on the floor big enough for a plank. That's your gym now.","Day 1 is coming. Light walks are fine, nothing heroic."],t))));
  else out.push(sms('rico','Coach Rico',esc(pick(["Safehouse day. Walk around, drink water, stay out of trouble.","No job today. If you're bored, the Getaway Walk is open.","Rest day. Muscles grow while you sit there looking cool."],t))));
  const late=openErr().filter(e=>e.due<t).sort((a,b)=>a.due<b.due?-1:1).slice(0,2),due=openErr().filter(e=>e.due===t).slice(0,2);
  late.forEach(e=>{const n=diff(e.due,t);out.push(sms('dee','Auntie Dee',esc(pick([`You said you'd ${e.title.toLowerCase()}. That was ${plural(n,'day')} ago. Don't make me call you.`,`${e.title}. Still not done. I'm not mad, I'm disappointed.`,`Baby. ${e.title}. ${plural(n,'day')} late. The whole block is talking.`],e.id+t))))});
  due.forEach(e=>out.push(sms('dee','Auntie Dee',esc(pick([`Today's the day for: ${e.title.toLowerCase()}. I'm watching.`,`Reminder, sweetie: ${e.title.toLowerCase()}. Today.`,`${e.title}. Today. Don't make me come over there.`],e.id+t)))));
  if(!late.length&&!due.length)out.push(sms('dee','Auntie Dee',esc(pick(["Nothing on your list today. Look at you.","No errands due. Go put your feet up, you earned it."],t))));
- const w=week();out.push(sms('fixer','The Fixer',esc(w<=3?`Chapter 1: Back on the Block, week ${w} of 3. Boss test to unlock Chapter 2: 3 x 10 knee push-ups, a 30 second dead hang and a 30 second plank.`:`You've done your 3 weeks of Chapter 1. Try the boss test (3 x 10 knee push-ups, 30 second hang, 30 second plank) when you're ready. Chapter 2 drops in the next update.`)));
+ const w=week();out.push(sms('fixer','The Fixer',esc(prep()?`Day 1 is ${pd(P().start).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}. Get your supplies in order. When the clock starts, it's Chapter 1: Back on the Block.`:w<=3?`Chapter 1: Back on the Block, week ${w} of 3. Boss test to unlock Chapter 2: 3 x 10 knee push-ups, a 30 second dead hang and a 30 second plank.`:`You've done your 3 weeks of Chapter 1. Try the boss test (3 x 10 knee push-ups, 30 second hang, 30 second plank) when you're ready. Chapter 2 drops in the next update.`)));
  return out.join('')}
 function errRow(e){const t=today(),late=!e.done&&e.due<t,got=(e.items||[]).filter(i=>i.got).length;
  const meta=[e.done?'Done '+fmtDue(e.doneAt||t).toLowerCase():(late?'<span class="heat">Heat: '+fmtDue(e.due)+'</span>':fmtDue(e.due)),e.rec==='w'?'Weekly':e.rec==='m'?'Monthly':'',e.items&&e.items.length?`Loot ${got}/${e.items.length}`:''].filter(Boolean).join(' · ');
@@ -336,7 +338,8 @@ function vBoard(){const t=today(),p=P(),key=nextLoad(),L=LOAD[key],enc=encToday(
   h+=`<div class="ban"><span class="disp">Busted by the couch</span><p>${f.days.length?'You skipped the job on '+f.days.map(d=>DOW[pd(d).getDay()]).join(', ')+'. ':''}Stats took a hit: ${esc(ls)}. Your cash is safe. It always is.</p><div class="acts">${isTrain(t)&&!doneToday()?'<button class="btn" data-act="start" data-k="'+key+'">Get it back today</button>':''}${p.cash>=BRIBE?`<button class="btn alt" data-act="bribe">Bribe the couch · ${money(BRIBE)}</button>`:''}<button class="btn alt" data-act="unfumble">Shake it off</button></div></div>`}
  if(p.insUsed){h+=`<div class="ban"><span class="disp">Insurance paid out</span><p>You missed the job on ${DOW[pd(p.insUsed).getDay()]}, but your Streak insurance covered it. Hot Streak still lit, no stat hit.</p><div class="acts"><button class="btn alt" data-act="insok">Nice</button></div></div>`}
  h+=`<h2>Today's heist board</h2><p class="mut">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}${p.cleared.includes(t)?' · Board cleared':''}</p>`;
- if(isTrain(t))h+=doneToday()?`<div class="card"><h3>Job done for today</h3><p class="mut">Next job: ${esc(L.n)}. Go be smug about it.</p></div>`
+ if(prep()){const n=diff(t,p.start);h+=`<div class="card"><span class="mut">Prep week</span><h3>${plural(n,'day')} until Day 1</h3><p class="mut">The comeback starts ${pd(p.start).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}. Use the time to stock the fridge, clear some floor space and check the pull-up bar is solid. Errands and encounters still pay. Change the date on the Stats tab.</p></div>`}
+ else if(isTrain(t))h+=doneToday()?`<div class="card"><h3>Job done for today</h3><p class="mut">Next job: ${esc(L.n)}. Go be smug about it.</p></div>`
   :`<div class="card"><span class="mut">Job · $500 · Coach Rico</span><h3>${esc(L.n)}</h3><p class="mut">${plan0(key)}</p><div class="obj">Objective: Do the damage report, then start the job</div><div class="acts"><button class="btn" data-act="start" data-k="${key}">Start job</button></div></div>`;
  else h+=`<div class="card"><span class="mut">Safehouse day</span><h3>No job scheduled</h3><p class="mut">Rest counts. Rest days never break your Hot Streak. Want something easy anyway?</p><div class="acts"><button class="btn teal" data-act="start" data-k="walk">Getaway Walk · $250</button><button class="btn alt" data-act="start" data-k="rec">Recovery Run · $400</button></div></div>`;
  const list=openErr().filter(e=>e.due<=t).sort((a,b)=>a.due<b.due?-1:1);
@@ -407,6 +410,7 @@ function vStats(){const p=P(),r=rankOf(p.rep),nx=RANKS[r+1],sw=sessions();
  <p class="mut" style="margin:6px 0 0">Stats drop when you skip: Strength and Stamina after 7 days off, Flexibility after 10, Hustle while errands are late, Discipline when you miss a job. Cash never goes down.</p></div>
  <div class="card"><span class="mut">Rep</span><h3>${RANKS[r][1]} · ${p.rep} rep</h3>${nx?`<div class="bar"><i style="width:${Math.round((p.rep-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)}%"></i></div><p class="mut" style="margin:6px 0 0">${nx[0]-p.rep} rep to ${nx[1]}</p>`:'<p class="mut">Top of the ladder.</p>'}</div>
  <div class="card"><span class="mut">Career</span><h3>${money(p.cash)} earned · ${plural(sw.length,'job')} · ${plural(Object.values(S.errands).filter(e=>e.done).length,'hustle')}</h3><p class="mut" style="margin:0">Hot Streak: ${plural(streak(),'day')} in a row. Five lit flames pay 1.5x.</p></div>
+ <div class="card"><span class="mut">Day 1 of the comeback</span><input type="date" value="${p.start}" data-ch="start" aria-label="Start date" style="margin-top:6px"><p class="mut" style="margin:6px 0 0">${prep()?'Jobs begin on this date. Nothing counts as missed before it.':'Started '+fmtDue(p.start).toLowerCase()+'. Pick a later date to restart the plan from week 1.'}</p></div>
  <div class="card"><span class="mut">Training days</span><div class="chips">${DOW.map((d,i)=>`<button class="chip ${p.days.includes(i)?'on':''}" data-act="day" data-d="${i}">${d}</button>`).join('')}</div><p class="mut" style="margin:0">Pick 3 to start. Days you don't pick are safehouse days.</p></div>
  <div class="card"><p class="sync" style="margin:0">${esc(syncMsg)}</p><div class="acts"><button class="btn alt sm" data-act="wipe">${wipeArm?'Tap again to erase everything':'Start over from zero'}</button></div></div>`}
 
@@ -492,7 +496,9 @@ document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='note'&&W){W.note=t.value;saveW()}
  if(t.id==='addin'){const r=parse(t.value),p=$('#prev');if(p)p.textContent=t.value.trim()?`${r.title||'…'} · due ${fmtDue(r.due).toLowerCase()} · ${PRI[r.pri][0]} · ${money(PRI[r.pri][1]+r.items.length*10)}${r.rec?' · '+(r.rec==='w'?'weekly':'monthly'):''}${r.items.length?' · '+plural(r.items.length,'loot item'):''}`:'Try "groceries tomorrow: eggs, rice, spinach", "pay rent monthly hot", or "return package by sat".'}});
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;if(ev.target.id==='mkn'||ev.target.id==='mkp'){const b=document.querySelector('[data-act=mkadd]');if(b)b.click()}if(ev.target.id==='addin')addErrand();if(ev.target.id==='lootin'){const b=document.querySelector('[data-act=lootadd]');if(b)b.click()}});
-document.addEventListener('change',ev=>{const t=ev.target,x=S.errands[t.dataset.id];if(!x)return;
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.dataset.ch==='start'&&t.value){const p=P(),v=t.value;p.start=v;if(v>today())p.last={str:v,sta:v,flx:v};if(p.decayed<v&&v<=today())p.decayed=v;p.fumble=null;saveP();render();return}
+ const x=S.errands[t.dataset.id];if(!x)return;
  if(t.dataset.ch==='edue'&&t.value){x.due=t.value;put(x);render()}
  if(t.dataset.ch==='erec'){x.rec=t.value;put(x);render()}});
 addEventListener('hashchange',route);
