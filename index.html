@@ -440,7 +440,7 @@ const openErr=()=>Object.values(S.errands).filter(e=>!e.done);
 
 /* ---------- payouts ---------- */
 function award(o){const p=P(),t=today(),before={...p.stats};
- if(!p.passed.includes(t))p.passed=[...p.passed,t].slice(-200);
+ upPass(o.day||t);
  const f=flames(),mult=f>=5?1.5:1;let cash=o.base*mult;const extra=[...(o.extra||[])];
  for(const k in o.stat)bump(k,o.stat[k]);
  p.rep+=o.rep;
@@ -867,7 +867,9 @@ function startJob(k){W={load:k,orig:k,stage:k==='walk'?'run':'sore',sore:{},sets
 function logSet(e,v){const E=EX[e];v=Math.max(0,+v||0);if(!v)return;(W.sets[e]=W.sets[e]||[]).push({v,var:variantOf(e)});W.inp[e]=null;
  const pl=plan(),i=pl.findIndex(x=>x.e===e);if(W.sets[e].length>=pl[i].c){const nx=pl.findIndex(x=>(W.sets[x.e]||[]).length<x.c);if(nx>=0)W.ix=nx}
  saveW();render();const left=pl.some(x=>(W.sets[x.e]||[]).length<x.c);if(left)startRest(E.rest)}
-function finish(){const L=LOAD[W.load],p=P(),t=today(),prev=lastSession(W.load);
+/* a job finished before 5 AM counts for last night if last night's job was still open */
+const jobDay=()=>{const y=addD(today(),-1);return nowH()<5&&isTrain(y)&&!sessDays().has(y)&&!uGet(y).lowDone?y:today()};
+function finish(){const L=LOAD[W.load],p=P(),t=jobDay(),prev=lastSession(W.load);
  const s={id:'s_'+rid(),kind:'s',load:W.load,date:t,ts:Date.now(),mins:Math.round((Date.now()-W.t0)/6e4),sets:W.sets,note:W.note||'',sore:W.sore};
  const extra=[];for(const e in s.sets){const b=bestFor(e,s.id),m=Math.max(...s.sets[e].map(x=>x.v));if(lastFor(e)&&m>b)extra.push('New personal best: '+EX[e].n+' '+m+' '+UNIT[EX[e].t])}
  const beatIt=prev&&total(s)>total(prev),onSched=isTrain(t)||W.load==='rec'||W.load==='walk';
@@ -885,7 +887,7 @@ function finish(){const L=LOAD[W.load],p=P(),t=today(),prev=lastSession(W.load);
   else{base=LOAD[nextLoad()].pay;rep=Math.round(L.rep/3);stars=onSched?2:1;head='BOSS ESCAPED';extra.unshift(...r.out,'Paid like a normal job. Run it back next job day.')}}
  if(p.dbl&&!L.boss&&W.load!=='walk'){base*=2;p.dbl=false;extra.unshift('Lucky wheel: double payout')}
  W=null;saveW();view='board';location.hash='board';
- award({title,head,base,stat,rep,stars,extra:[...extra,s.mins?'Time: '+plural(s.mins,'minute'):''].filter(Boolean)} );
+ award({day:t,title,head,base,stat,rep,stars,extra:[...extra,s.mins?'Time: '+plural(s.mins,'minute'):''].filter(Boolean)} );
  render()}
 function completeErrand(id){const e=S.errands[id],t=today();if(!e||e.done)return;
  e.done=true;e.doneAt=t;e.doneTs=Date.now();put(e);
