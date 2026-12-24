@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Side Hustle</title>
-<meta name="claude:search" content="A personal quest tracker that turns home workouts and errands into crime-movie style missions. You run bodyweight workout jobs with a soreness check and last-time numbers, add errands in one line, earn fake cash, stats and a hot streak, spend the cash on your own rewards in a shop, set a Day 1 start date with a prep countdown, and read form guides for each exercise. Sunset pink and teal phone-style app with chunky italic headlines and a Mission Passed screen. A gamified habit tracker and to-do list.">
+<meta name="claude:search" content="A personal quest tracker that turns home workouts, errands and self care into crime-movie style missions. You run bodyweight workout jobs with a soreness check and last-time numbers, add errands in one line, earn fake cash, stats and a hot streak, spend the cash on your own rewards in a shop, set a Day 1 start date with a prep countdown, read form guides, and tick off morning and bedtime routines, sleep, tidying and grooming. Sunset pink and teal phone-style app with chunky italic headlines and a Mission Passed screen. A gamified habit tracker and to-do list.">
 <meta name="theme-color" content="#ff5f8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -45,7 +45,7 @@ h3{margin:0 0 4px;font-size:18px;line-height:1.25}
 .obj{background:#1b1020;color:var(--sun);font-weight:700;padding:10px 14px;border-radius:10px;margin:12px 0}
 .sms{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
 .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:400 18px Anton,Impact,sans-serif;color:#fff}
-.av.rico{background:var(--teal)}.av.dee{background:var(--pink)}.av.fixer{background:#3b2a40}
+.av.rico{background:var(--teal)}.av.dee{background:var(--pink)}.av.fixer{background:#3b2a40}.av.doc{background:#3f6b2f}
 .bub{background:var(--pan);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px}
 .bub b{display:block;font-size:13px;color:var(--mut)}
 .er{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -64,6 +64,7 @@ input[type=text],input[type=date],select{font:16px Rubik,sans-serif;min-height:4
 .addrow{display:flex;gap:8px}.addrow input{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{min-height:40px;border-radius:99px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 15px Rubik,sans-serif;padding:4px 14px;cursor:pointer}
+a.chip{display:inline-flex;align-items:center;text-decoration:none}
 .chip.on{background:var(--teal);border-color:var(--teal);color:var(--onteal)}
 .loot{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;min-height:40px;background:none;border:0;color:var(--ink);font:15px Rubik,sans-serif;width:100%;text-align:left}
 .loot i{width:20px;height:20px;border-radius:6px;border:2px solid var(--teal);flex:none}.loot.got i{background:var(--teal)}.loot.got span{text-decoration:line-through;opacity:.6}
@@ -144,10 +145,10 @@ input[type=time]{font:16px Rubik,sans-serif;min-height:44px;border-radius:12px;b
 <main id="main"><p class="mut">Loading your hustle…</p></main>
 <nav class="dock" id="dock">
   <a href="#board" data-v="board"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Board</a>
+  <a href="#upkeep" data-v="upkeep"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M12 10v5M9.5 12.5h5"/></svg>Upkeep</a>
   <a href="#jobs" data-v="jobs"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Jobs</a>
   <a href="#hustles" data-v="hustles"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Hustles</a>
   <a href="#market" data-v="market"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.6"/></svg>Market</a>
-  <a href="#empire" data-v="empire"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Empire</a>
   <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Stats</a>
 </nav>
 <div class="ov" id="ov" hidden></div>
@@ -175,7 +176,7 @@ const STAR='<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9
 const TICK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
 
 /* ---------- game data ---------- */
-const STATS=[['str','Strength'],['sta','Stamina'],['flx','Flexibility'],['hus','Hustle'],['dis','Discipline']];
+const STATS=[['str','Strength'],['sta','Stamina'],['flx','Flexibility'],['hus','Hustle'],['dis','Discipline'],['con','Condition']];
 const RANKS=[[0,'Nobody'],[150,'Corner Kid'],[500,'Hustler'],[1200,'Street Legend'],[2500,'City Icon']];
 const TH={str:7,sta:7,flx:10};
 const EX={
@@ -341,9 +342,15 @@ const ENC=[['20 push-ups before 9 PM, any split, any variation','str'],['10 minu
 /* ---------- storage: claude db if present, phone storage always ---------- */
 const LS='sidehustle.v1',LSD='sidehustle.draft';
 let S={profile:null,errands:{},sessions:{}},db=null,uid=null,cloud=false,syncMsg='Saved on this phone';
-const newProfile=()=>{const t=today();return{id:'profile',v:1,cash:0,rep:0,stats:{str:20,sta:20,flx:20,hus:20,dis:20},last:{str:t,sta:t,flx:t},start:t,days:[1,3,5],passed:[],decayed:t,enc:{},cleared:[],variant:{},notes:{},fumble:null,market:[],buys:[],ins:0,insMonth:'',covered:[],chapter:1,chapAt:null,cut:null,bossLog:[],finalTest:null,legend:0,earn:{},wkSnap:null,remind:{time:'18:00',err:'09:00'},lastBackup:null,decor:[],props:[],propPaid:null,propNote:null,wheelWk:'',dbl:false,skins:['sunset'],skin:'sunset'}};
+const newProfile=()=>{const t=today();return{id:'profile',v:1,cash:0,rep:0,stats:{str:20,sta:20,flx:20,hus:20,dis:20,con:40},last:{str:t,sta:t,flx:t},start:t,days:[1,3,5],passed:[],decayed:t,enc:{},cleared:[],variant:{},notes:{},fumble:null,market:[],buys:[],ins:0,insMonth:'',covered:[],chapter:1,chapAt:null,cut:null,bossLog:[],finalTest:null,legend:0,earn:{},wkSnap:null,remind:{time:'18:00',err:'09:00',morn:'08:00',bed:'23:00',up:true},lastBackup:null,decor:[],props:[],propPaid:null,propNote:null,wheelWk:'',dbl:false,skins:['sunset'],skin:'sunset',
+ upFrom:t,up:{},sweeps:[],proGoal:4,slWk:'',
+ rout:{m:[['teeth','Brush teeth'],['vits','Take vitamins'],['water','Big glass of water'],['face','Wash face'],['spf','Moisturizer and sunscreen'],['bed','Make the bed']].map(([id,n])=>({id,n})),
+  n:[['teeth','Brush teeth'],['face','Wash face'],['cream','Moisturizer'],['phone','Phone on the charger'],['alarm','Set the alarm']].map(([id,n])=>({id,n}))},
+ fresh:[['sheets','Clean bedsheets',7],['laundry','Laundry',7],['nails','Trim nails',14],['hair','Haircut',42],['brush','New toothbrush',90],['dentist','Dentist check-up',182]].map(([id,n,every])=>({id,n,every,last:null}))}};
+/* older saves miss newer fields, including ones nested in stats and remind */
+const hydrate=p=>{const n=newProfile();return{...n,...p,stats:{...n.stats,...p.stats},remind:{...n.remind,...p.remind},rout:{...n.rout,...p.rout}}};
 const cacheSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-const cacheLoad=()=>{try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.profile)S={profile:{...newProfile(),...j.profile},errands:j.errands||{},sessions:j.sessions||{}}}catch(e){}};
+const cacheLoad=()=>{try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.profile)S={profile:hydrate(j.profile),errands:j.errands||{},sessions:j.sessions||{}}}catch(e){}};
 const chain={};
 function put(o){cacheSave();if(!cloud)return;const p='data/users/'+uid+'/'+o.id,copy=JSON.parse(JSON.stringify(o));
  chain[o.id]=(chain[o.id]||Promise.resolve()).then(()=>db.doc(p).set(copy)).catch(()=>{syncMsg='Last save to your account failed, kept on this phone'})}
@@ -358,7 +365,7 @@ async function connect(){
   const fromCache=snap.metadata&&snap.metadata.fromCache;
   if(!snap.docs.length){if(fromCache)return;cloud=true;syncMsg='Saved to your Claude account';saveP();Object.values(S.errands).forEach(put);Object.values(S.sessions).forEach(put);return}
   const N={profile:null,errands:{},sessions:{}};
-  for(const d of snap.docs){const o={...d.data()};if(d.id==='profile')N.profile={...newProfile(),...o};else if(d.id.startsWith('e_'))N.errands[d.id]=o;else if(d.id.startsWith('s_'))N.sessions[d.id]=o}
+  for(const d of snap.docs){const o={...d.data()};if(d.id==='profile')N.profile=hydrate(o);else if(d.id.startsWith('e_'))N.errands[d.id]=o;else if(d.id.startsWith('s_'))N.sessions[d.id]=o}
   if(!N.profile)N.profile=S.profile;
   S=N;cloud=!fromCache;syncMsg=cloud?'Saved to your Claude account':'Showing saved copy, will sync';cacheSave();decay();render();
  }catch(e){clearTimeout(timer);syncMsg='Could not reach your account, saving on this phone'}
@@ -400,12 +407,13 @@ const bestFor=(e,exclude,minVar)=>Math.max(0,...sessions().filter(s=>s.id!==excl
 const bump=(k,n)=>{P().stats[k]=Math.max(0,Math.min(100,P().stats[k]+n))};
 const encToday=()=>{const t=today();return ENC[hash(t)%ENC.length]};
 
-function decay(){const p=P(),t=today(),sd=sessDays(),lost={},missed=[];
+function decay(){const p=P(),t=upday(),sd=sessDays(),lost={},missed=[];
  if(p.decayed>=t)return;
  for(let x=p.decayed;x<t;x=addD(x,1)){
   for(const k in TH)if(diff(p.last[k],x)>=TH[k]){bump(k,-1);lost[k]=(lost[k]||0)+1}
-  if(x>=p.start&&isTrain(x)&&!sd.has(x)){if(p.ins>0){p.ins--;p.covered=[...(p.covered||[]),x].slice(-30);p.insUsed=x}else{bump('dis',-3);lost.dis=(lost.dis||0)+3;missed.push(x)}}
-  if(Object.values(S.errands).some(e=>e.due<x&&(!e.done||e.doneAt>x))){bump('hus',-1);lost.hus=(lost.hus||0)+1}
+  const u=uGet(x);if(x>=p.upFrom&&!u.mDone&&!u.nDone&&!u.lowDone)bump('con',-2);
+  if(x>=p.start&&isTrain(x)&&!sd.has(x)&&!u.lowDone){if(p.ins>0){p.ins--;p.covered=[...(p.covered||[]),x].slice(-30);p.insUsed=x}else{bump('dis',-3);lost.dis=(lost.dis||0)+3;missed.push(x)}}
+  if(!u.lowDone&&Object.values(S.errands).some(e=>e.due<x&&(!e.done||e.doneAt>x))){bump('hus',-1);lost.hus=(lost.hus||0)+1}
  }
  p.decayed=t;
  if(missed.length||Object.keys(lost).length){const f=p.fumble||{days:[],lost:{}};f.days=[...new Set([...f.days,...missed])].slice(-7);for(const k in lost)f.lost[k]=(f.lost[k]||0)+lost[k];p.fumble=f}
@@ -487,9 +495,10 @@ let hold=null,holdT=null;
 
 /* ---------- views ---------- */
 let view='board';
-const sms=(who,name,text)=>`<div class="sms"><span class="av ${who}">${{rico:'R',dee:'D',fixer:'F'}[who]}</span><div class="bub"><b>${name}</b>${text}</div></div>`;
-function texts(){const t=today(),out=[],L=LOAD[nextLoad()];
- if(isTrain(t)&&!doneToday())out.push(sms('rico','Coach Rico',esc(pick([`Yo. Bar's on the door. ${L.n} today, in and out in 25.`,`Got a job for you: ${L.n}. Nothing fancy. Just show up.`,`${L.n}. You, the floor, the bar. Let's go.`],t))+' '+esc(`Leg dose this week is ${legSets()} sets. Stop with 2 or 3 reps in the tank.${bossReady()?' Boss fight is open too, if you feel spicy.':''}`)));
+const sms=(who,name,text)=>`<div class="sms"><span class="av ${who}">${{rico:'R',dee:'D',fixer:'F',doc:'P'}[who]}</span><div class="bub"><b>${name}</b>${text}</div></div>`;
+function texts(){const t=today(),out=[sms('doc','Doc Patch',esc(docLine()))],L=LOAD[nextLoad()],low=uGet(upday()).lowOn;
+ if(low)out.push(sms('rico','Coach Rico','Heard you are laying low. Good call. The bar will still be there tomorrow.'));
+ else if(isTrain(t)&&!doneToday())out.push(sms('rico','Coach Rico',esc(pick([`Yo. Bar's on the door. ${L.n} today, in and out in 25.`,`Got a job for you: ${L.n}. Nothing fancy. Just show up.`,`${L.n}. You, the floor, the bar. Let's go.`],t))+' '+esc(`Leg dose this week is ${legSets()} sets. Stop with 2 or 3 reps in the tank.${bossReady()?' Boss fight is open too, if you feel spicy.':''}`)));
  else if(isTrain(t))out.push(sms('rico','Coach Rico',esc(pick(["Job's done. Rest is part of the plan, don't get cute.","Clean work today. Eat something with protein in it.","That's a wrap. Same time next job."],t))));
  else if(prep())out.push(sms('rico','Coach Rico',esc(pick(["Not started yet, and that's fine. Sleep well, eat real food, buy the snacks you'll want after a job.","Prep time. Clear a spot on the floor big enough for a plank. That's your gym now.","Day 1 is coming. Light walks are fine, nothing heroic."],t))));
  else out.push(sms('rico','Coach Rico',esc(pick(["Safehouse day. Walk around, drink water, stay out of trouble.","No job today. If you're bored, the Getaway Walk is open.","Rest day. Muscles grow while you sit there looking cool."],t))));
@@ -517,20 +526,25 @@ let openId=null,delArm=null,wipeArm=false;
 function vBoard(){const t=today(),p=P(),key=nextLoad(),L=LOAD[key],enc=encToday(),encDone=p.enc[t];
  let h='';
  if(W)h+=`<div class="ban"><span class="disp">Job in progress</span><p>${esc(LOAD[W.load].n)} is still open.</p><div class="acts"><button class="btn" data-act="resume">Back to the job</button></div></div>`;
- if(p.fumble){const f=p.fumble,ls=Object.entries(f.lost).map(([k,n])=>STATS.find(s=>s[0]===k)[1]+' -'+n).join(', ');
+ if(p.fumble&&!uGet(upday()).lowOn){const f=p.fumble,ls=Object.entries(f.lost).map(([k,n])=>STATS.find(s=>s[0]===k)[1]+' -'+n).join(', ');
   h+=`<div class="ban"><span class="disp">Busted by the couch</span><p>${f.days.length?'You skipped the job on '+f.days.map(d=>DOW[pd(d).getDay()]).join(', ')+'. ':''}Stats took a hit: ${esc(ls)}. Your cash is safe. It always is.</p><div class="acts">${isTrain(t)&&!doneToday()?'<button class="btn" data-act="start" data-k="'+key+'">Get it back today</button>':''}${p.cash>=BRIBE?`<button class="btn alt" data-act="bribe">Bribe the couch · ${money(BRIBE)}</button>`:''}<button class="btn alt" data-act="unfumble">Shake it off</button></div></div>`}
  if(p.insUsed){h+=`<div class="ban"><span class="disp">Insurance paid out</span><p>You missed the job on ${DOW[pd(p.insUsed).getDay()]}, but your Streak insurance covered it. Hot Streak still lit, no stat hit.</p><div class="acts"><button class="btn alt" data-act="insok">Nice</button></div></div>`}
  if(p.cut)h+=`<div class="ban"><span class="disp">${p.cut>5?'The end?':'Chapter '+p.cut+': '+esc(CH[p.cut].n)}</span><p>${esc(CUT[p.cut][0])}</p><p class="mut" style="color:#ffd7e4">${esc(CUT[p.cut][1])}</p><div class="acts"><button class="btn alt" data-act="cutok">Let's go</button></div></div>`;
  if(pd(t).getDay()===0&&p.newsSeen!==t)h+=newsCard();
  if(p.propNote&&p.propNote.paid)h+=`<div class="ban"><span class="disp">Rent day</span><p>Your properties paid ${money(p.propNote.paid)}${p.propNote.wks>1?' for '+plural(p.propNote.wks,'week'):''}.</p><div class="acts"><button class="btn alt" data-act="propok">Nice</button></div></div>`;
  h+=`<h2>Today's heist board</h2><p class="mut">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}${p.cleared.includes(t)?' · Board cleared':''}</p>`;
- if(prep()){const n=diff(t,p.start);h+=`<div class="card"><span class="mut">Prep week</span><h3>${plural(n,'day')} until Day 1</h3><p class="mut">The comeback starts ${pd(p.start).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}. Use the time to stock the fridge, clear some floor space and check the pull-up bar is solid. Errands and encounters still pay. Change the date on the Stats tab.</p></div>`}
+ const low=uGet(upday()).lowOn,eve=nowH()>=16||nowH()<5,ur=uGet(upday());
+ if(low)h+=lowCard();
+ else if(prep()){const n=diff(t,p.start);h+=`<div class="card"><span class="mut">Prep week</span><h3>${plural(n,'day')} until Day 1</h3><p class="mut">The comeback starts ${pd(p.start).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}. Use the time to stock the fridge, clear some floor space and check the pull-up bar is solid. Errands and encounters still pay. Change the date on the Stats tab.</p></div>`}
  else if(isTrain(t))h+=doneToday()?`<div class="card"><h3>Job done for today</h3><p class="mut">Next job: ${esc(L.n)}. Go be smug about it.</p></div>`
   :`<div class="card"><span class="mut">Job · ${money(L.pay)} · Coach Rico · Chapter ${chap()}</span><h3>${esc(L.n)}</h3><p class="mut">${plan0(key)}</p><div class="obj">Objective: Do the damage report, then start the job</div><div class="acts"><button class="btn" data-act="start" data-k="${key}">Start job</button></div></div>`+(bossReady()?bossCard():'');
  else h+=`<div class="card"><span class="mut">Safehouse day</span><h3>No job scheduled</h3><p class="mut">Rest counts. Rest days never break your Hot Streak. Want something easy anyway?</p><div class="acts"><button class="btn teal" data-act="start" data-k="walk">Getaway Walk · $250</button><button class="btn alt" data-act="start" data-k="rec">Recovery Run · $400</button></div></div>`;
+ if(!low){if(!eve&&!uGet(addD(upday(),-1)).mins)h+=sleepCard();
+  const rk=eve?'n':'m';h+=ur[rk+'Done']?`<div class="card"><span class="mut">Upkeep</span><h3>${ROUT[rk][0]} done</h3><p class="mut" style="margin:0">Condition ${p.stats.con}. The rest of your upkeep lives on the Upkeep tab.</p></div>`:routCard(rk)}
  const list=openErr().filter(e=>e.due<=t).sort((a,b)=>a.due<b.due?-1:1);
  h+=`<div class="card"><span class="mut">Side hustles due</span>${list.length?list.map(errRow).join(''):'<p class="mut" style="margin:6px 0 0">Nothing due today. Add one on the Hustles tab.</p>'}</div>`;
  h+=`<div class="card"><span class="mut">Random encounter · $100</span><h3>${esc(enc[0])}</h3><div class="acts">${encDone?'<span class="mut">Done. Smooth.</span>':'<button class="btn teal" data-act="enc">Done it</button>'}</div></div>`;
+ if(!low)h+=lowCard();
  h+=`<h2>Messages</h2>${texts()}`;return h}
 const bossCard=()=>{const k=bossKey(),L=LOAD[k];return`<div class="card boss"><span class="mut">Boss fight · ${money(L.pay)} if you win · The Fixer</span><h3>${esc(L.n)}</h3><p class="mut">${esc(plan0(k))}. Swap it in for today's job. Lose and it still pays like a normal job.</p><div class="acts"><button class="btn gold" data-act="start" data-k="${k}">Start boss fight</button></div></div>`};
 function plan0(k){if(LOAD[k].boss)return'Beat: '+needText(k);return LOAD[k].ex.map(([e,n])=>(n==='L'?legSets():n)+' x '+EX[e].n.toLowerCase()).join(', ')}
@@ -585,10 +599,11 @@ function vHustles(){const t=today(),open=openErr().sort((a,b)=>a.due<b.due?-1:a.
  <p class="mut" id="prev" style="margin:8px 0 0">Try "groceries tomorrow: eggs, rice, spinach", "pay rent monthly hot", or "return package by sat".</p></div>
  ${sec('Heat on you',late)}${sec('Today',now)}${sec('Coming up',soon)}${!open.length?'<p class="mut">No open hustles. Suspiciously clean record.</p>':''}${sec('Recently done',done)}`}
 
+const shopTabs=v=>`<div class="chips" style="margin-top:16px"><a class="chip ${v==='market'?'on':''}" href="#market">Black Market</a><a class="chip ${v==='empire'?'on':''}" href="#empire">Empire</a></div>`;
 function vMarket(){const p=P(),mo=today().slice(0,7),insBlocked=p.ins>0||p.insMonth===mo;
  const item=(m,i)=>`<div class="er"><div class="eb"><b>${esc(m.n)}</b><small>${money(m.p)}${m.c?' · bought '+plural(m.c,'time'):''}</small></div><button class="btn sm ${p.cash>=m.p?'':'alt'}" data-act="mkbuy" data-i="${i}" ${p.cash>=m.p?'':'disabled'}>${buyArm===i?'Tap to confirm':'Buy'}</button><button class="pill low" data-act="mkdel" data-i="${i}" aria-label="Remove reward">${delArm==='m'+i?'Sure?':'×'}</button></div>`;
  const unused=PRESETS.filter(x=>!p.market.some(m=>m.n===x[0]));
- return`<h2>Black Market</h2><p class="mut">Real rewards, fake prices. You set them, you earn them. You have ${money(p.cash)}.</p>
+ return`${shopTabs('market')}<h2>Black Market</h2><p class="mut">Real rewards, fake prices. You set them, you earn them. You have ${money(p.cash)}.</p>
  <div class="card">${p.market.length?p.market.map(item).join(''):'<p class="mut" style="margin:0">No rewards yet. Add your own below or tap an idea.</p>'}</div>
  <div class="card"><span class="mut">Add a reward</span><div class="addrow" style="margin-top:6px;flex-wrap:wrap"><input type="text" id="mkn" style="flex-basis:100%" placeholder="Takeout night" autocomplete="off"><input type="text" id="mkp" inputmode="numeric" placeholder="$ price" style="max-width:7.5em"><button class="btn" data-act="mkadd">Add</button></div>
  ${unused.length?`<div class="chips">${unused.map(x=>`<button class="chip" data-act="preset" data-n="${esc(x[0])}" data-p="${x[1]}">${esc(x[0])} ${money(x[1])}</button>`).join('')}</div>`:''}</div>
@@ -603,7 +618,7 @@ function spend(n,price,line){const p=P();if(p.cash<price)return false;p.cash-=pr
  ov.hidden=false;tone(988,.12,'square',.12);setTimeout(()=>tone(1319,.35,'square',.12),120);return true}
 function vStats(){const p=P(),r=rankOf(p.rep),nx=RANKS[r+1],sw=sessions();
  return`<h2>Stats</h2><div class="card">${STATS.map(([k,n])=>`<div class="srow"><span>${n}</span><div class="bar"><i style="width:${p.stats[k]}%"></i></div><span>${p.stats[k]}</span></div>`).join('')}
- <p class="mut" style="margin:6px 0 0">Stats drop when you skip: Strength and Stamina after 7 days off, Flexibility after 10, Hustle while errands are late, Discipline when you miss a job. Cash never goes down.</p></div>
+ <p class="mut" style="margin:6px 0 0">Stats drop when you skip: Strength and Stamina after 7 days off, Flexibility after 10, Hustle while errands are late, Discipline when you miss a job, Condition when a day goes by with no upkeep. Cash never goes down.</p></div>
  <div class="card"><span class="mut">Rep</span><h3>${RANKS[r][1]} · ${p.rep} rep</h3>${nx?`<div class="bar"><i style="width:${Math.round((p.rep-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)}%"></i></div><p class="mut" style="margin:6px 0 0">${nx[0]-p.rep} rep to ${nx[1]}</p>`:'<p class="mut">Top of the ladder.</p>'}</div>
  <div class="card"><span class="mut">Career</span><h3>${money(p.cash)} earned · ${plural(sw.length,'job')} · ${plural(Object.values(S.errands).filter(e=>e.done).length,'hustle')}</h3><p class="mut" style="margin:0">Hot Streak: ${plural(streak(),'day')} in a row. Five lit flames pay 1.5x.</p></div>
  <div class="card"><span class="mut">Day 1 of the comeback</span><input type="date" value="${p.start}" data-ch="start" aria-label="Start date" style="margin-top:6px"><p class="mut" style="margin:6px 0 0">${prep()?'Jobs begin on this date. Nothing counts as missed before it.':'Started '+fmtDue(p.start).toLowerCase()+'. Changing it restarts the story from Chapter 1, week 1.'}</p></div>
@@ -612,8 +627,11 @@ function vStats(){const p=P(),r=rankOf(p.rep),nx=RANKS[r+1],sw=sessions();
  <h2>Reminders</h2><div class="card"><p class="mut" style="margin:0">Your phone calendar does the pinging. Add Coach Rico's job days once and they repeat every ${p.days.map(i=>DOW[i]).join(', ')}. Change your training days later? Add them again and delete the old ones in your calendar.</p>
  <div class="addrow" style="margin-top:10px;align-items:center"><label for="rtime" style="flex:1">Job reminder time</label><input type="time" id="rtime" value="${esc(p.remind.time)}" data-ch="rtime" style="max-width:9em"></div>
  <div class="addrow" style="margin-top:8px;align-items:center"><label for="etime" style="flex:1">Errand reminder time</label><input type="time" id="etime" value="${esc(p.remind.err)}" data-ch="etime" style="max-width:9em"></div>
- <div class="acts"><a class="btn teal" href="${esc(workCal())}" target="_blank" rel="noopener">Add job days to Google Calendar</a><button class="btn alt" data-act="ics">Download calendar file</button></div>
- <p class="mut" style="margin:8px 0 0">The calendar file holds job days plus every open errand (${openErr().length}), for any calendar app. For one errand, open it on the Hustles tab and tap "Add to calendar".</p></div>
+ <div class="addrow" style="margin-top:8px;align-items:center"><label for="mtime" style="flex:1">Morning prep time</label><input type="time" id="mtime" value="${esc(p.remind.morn)}" data-ch="mtime" style="max-width:9em"></div>
+ <p class="mut" style="margin:8px 0 0">Lights out pings 30 minutes before your bedtime goal (${fmtT(p.remind.bed)}, change it on the Upkeep tab).</p>
+ <div class="chips"><button class="chip ${p.remind.up?'on':''}" data-act="upping" aria-pressed="${!!p.remind.up}">Upkeep reminders ${p.remind.up?'on':'off'}</button></div>
+ <div class="acts"><a class="btn teal" href="${esc(workCal())}" target="_blank" rel="noopener">Add job days to Google Calendar</a>${p.remind.up?`<a class="btn teal" href="${esc(upCal('m'))}" target="_blank" rel="noopener">Add Morning prep</a><a class="btn teal" href="${esc(upCal('n'))}" target="_blank" rel="noopener">Add Lights out</a>`:''}<button class="btn alt" data-act="ics">Download calendar file</button></div>
+ <p class="mut" style="margin:8px 0 0">The calendar file holds job days, your upkeep routines if they're on, and every open errand (${openErr().length}), for any calendar app. For one errand, open it on the Hustles tab and tap "Add to calendar".</p></div>
  <h2>Backup save</h2><div class="card"><p class="mut" style="margin:0">Your progress lives on this phone. Clearing Chrome's data wipes it. Save a backup file now and then, and keep it somewhere safe like Google Drive.</p>
  <p class="mut" style="margin:6px 0 0"><b>Last backup:</b> ${p.lastBackup?fmtDue(p.lastBackup).replace(/^\w/,c=>c.toLowerCase()):'never'}</p>
  ${pendingImport?pendingImport.err?'<p class="heat" style="margin:8px 0 0">That file is not a Side Hustle save.</p>':`<div class="ban" style="margin-bottom:0"><span class="disp">Load this save?</span><p>${pendingImport.at?'Saved '+esc(new Date(pendingImport.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'. ':''}${money(pendingImport.S.profile.cash)}, ${plural(Object.keys(pendingImport.S.sessions).length,'job')}, Chapter ${pendingImport.S.profile.chapter||1}. It replaces everything on this phone right now.</p><div class="acts"><button class="btn" data-act="impgo">Load it</button><button class="btn alt" data-act="impno">Cancel</button></div></div>`:''}
@@ -636,11 +654,16 @@ function gcal(text,d,hm,mins,details,recur){const end=addMin(hm,mins),q=new URLS
  if(tz())q.set('ctz',tz());if(recur)q.set('recur',recur);return'https://calendar.google.com/calendar/render?'+q}
 const workCal=()=>gcal('Side Hustle: job day',firstTrain(),P().remind.time,30,RICO_CAL,jobRule());
 const errCal=e=>gcal('Side Hustle: '+e.title,errDay(e),P().remind.err,15,DEE_CAL,errRule(e));
+const windDown=()=>addMin(P().remind.bed,1410);
+const upTime=r=>r==='m'?P().remind.morn:windDown();
+const upDesc=r=>'Doc Patch: '+P().rout[r].map(i=>i.n).join(', ')+'. Open Side Hustle: '+APPURL;
+const upCal=r=>gcal('Side Hustle: '+ROUT[r][0],today(),upTime(r),15,upDesc(r),'RRULE:FREQ=DAILY');
 const icsEsc=t=>String(t).replace(/[\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
 const fold=l=>{let o='';while(l.length>74){o+=l.slice(0,74)+'\r\n ';l=l.slice(74)}return o+l};
 function ics(){const p=P(),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Side Hustle//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
  const ev=(uid,sum,d,hm,mins,desc,rr)=>{const end=addMin(hm,mins);L.push('BEGIN:VEVENT','UID:'+uid+'@sidehustle','DTSTAMP:'+st,'DTSTART:'+ct(d,hm),'DTEND:'+ct(end<hm?addD(d,1):d,end),'SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(desc));if(rr)L.push(rr);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:-PT0M','END:VALARM','END:VEVENT')};
  ev('jobs-'+p.days.join(''),'Side Hustle: job day',firstTrain(),p.remind.time,30,RICO_CAL,jobRule());
+ if(p.remind.up)['m','n'].forEach(r=>ev('upkeep-'+r,'Side Hustle: '+ROUT[r][0],today(),upTime(r),15,upDesc(r),'RRULE:FREQ=DAILY'));
  openErr().forEach(e=>ev(e.id,'Side Hustle: '+e.title,errDay(e),p.remind.err,15,DEE_CAL,errRule(e)));
  L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -649,7 +672,7 @@ function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{t
 let pendingImport=null;
 function exportSave(){const p=P();p.lastBackup=today();saveP();download('side-hustle-save-'+today()+'.json',JSON.stringify({app:'side-hustle',v:2,at:new Date().toISOString(),S}),'application/json');render()}
 function readImport(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),N=j&&j.S?j.S:j;if(!N||!N.profile||typeof N.profile!=='object'||!N.profile.stats)throw 0;
-  pendingImport={S:{profile:{...newProfile(),...N.profile},errands:N.errands||{},sessions:N.sessions||{}},at:j.at||''}}catch(e){pendingImport={err:1}}render()};r.readAsText(file)}
+  pendingImport={S:{profile:hydrate(N.profile),errands:N.errands||{},sessions:N.sessions||{}},at:j.at||''}}catch(e){pendingImport={err:1}}render()};r.readAsText(file)}
 function loadImport(){const N=pendingImport&&pendingImport.S;if(!N)return;
  [...Object.keys(S.errands),...Object.keys(S.sessions)].filter(id=>!N.errands[id]&&!N.sessions[id]).forEach(del);
  S=N;pendingImport=null;W=null;saveW();cacheSave();saveP();Object.values(S.errands).forEach(put);Object.values(S.sessions).forEach(put);decay();snapWeek();
@@ -665,10 +688,11 @@ function weekNews(){const p=P(),t=today(),m=monday(t),inWk=d=>!!d&&d>=m&&d<=t;
  const push=sum('push'),pull=sum('pull'),holds=['hang','plank','sidep','hollow'].reduce((a,e)=>a+sum(e),0);
  const hustles=Object.values(S.errands).filter(e=>e.done&&inWk(e.doneAt)).length;
  const cash=Object.entries(p.earn||{}).filter(([d])=>inWk(d)).reduce((a,[,v])=>a+v,0);
- const snap=p.wkSnap&&p.wkSnap.wk===m?p.wkSnap:null,gains=snap?STATS.map(([k,n])=>[n,p.stats[k]-snap.stats[k]]).filter(x=>x[1]):[];
+ const snap=p.wkSnap&&p.wkSnap.wk===m?p.wkSnap:null,gains=snap?STATS.map(([k,n])=>[n,p.stats[k]-(snap.stats[k]??p.stats[k])]).filter(x=>x[1]):[];
  const boss=(p.bossLog||[]).filter(b=>inWk(b.d)),won=boss.filter(b=>b.ok);
  const before=sessions().filter(s=>s.date<m);let prs=0;
  for(const e in EX){const wk=Math.max(0,...ss.flatMap(s=>((s.sets&&s.sets[e])||[]).map(x=>+x.v||0)));const old=Math.max(0,...before.flatMap(s=>((s.sets&&s.sets[e])||[]).map(x=>+x.v||0)));if(wk&&old&&wk>old)prs++}
+ const uw=Object.entries(p.up).filter(([d])=>inWk(d)).map(x=>x[1]),rout=uw.reduce((a,u)=>a+(u.mDone?1:0)+(u.nDone?1:0),0),sl=uw.filter(u=>u.mins),slAvg=sl.length?sl.reduce((a,u)=>a+u.mins,0)/sl.length:0,slOn=uw.filter(u=>u.slOk).length,proDays=uw.filter(u=>u.proPaid).length,sweeps=p.sweeps.filter(inWk).length;
  const st=streak(),bk=p.lastBackup?diff(p.lastBackup,t):null,H=[];
  if(prep())H.push(`MYSTERY HUSTLER STOCKS FRIDGE, CLEARS FLOOR SPACE; COMEBACK ${plural(diff(t,p.start),'DAY').toUpperCase()} AWAY`);
  won.forEach(b=>H.push(b.ch<5?`BOSS DOWN! LOCAL HUSTLER CLEARS CHAPTER ${b.ch}, CITY HOLDS ITS BREATH FOR CHAPTER ${b.ch+1}`:'FINAL JOB COMPLETE. COUCH ISSUES FORMAL APOLOGY'));
@@ -679,6 +703,9 @@ function weekNews(){const p=P(),t=today(),m=monday(t),inWk=d=>!!d&&d>=m&&d<=t;
  if(sched&&jobs>=sched)H.push('PERFECT WEEK: EVERY JOB DONE, COUCH FILES FOR UNEMPLOYMENT');
  else if(sched&&!jobs)H.push(`COUCH CLAIMS ANOTHER VICTIM; SOURCES SAY COMEBACK "DEFINITELY NEXT WEEK"`);
  if(prs)H.push(`${plural(prs,'NEW PERSONAL BEST')}; SCIENTISTS BAFFLED`);
+ if(slOn>=5)H.push(`HUSTLER IN BED ON TIME ${slOn} NIGHTS; NIGHTLIFE INDUSTRY PANICS`);
+ if(rout>=7)H.push(`${rout} ROUTINES COMPLETED. TEETH RELEASE STATEMENT: "FINALLY"`);
+ if(sweeps>=2)H.push('SAFEHOUSE FLOOR SPOTTED FOR FIRST TIME IN WEEKS');
  if(hustles)H.push(`${plural(hustles,'ERRAND')} CLEARED; AUNTIE DEE "CAUTIOUSLY PROUD"`);
  if(p.propNote&&p.propNote.paid&&inWk(p.propNote.d))H.push(`PROPERTY EMPIRE PAYS OUT ${money(p.propNote.paid)}; TENANTS "MOSTLY HAPPY"`);
  if((p.decor||[]).length>=DECOR.length)H.push('SAFEHOUSE FULLY DECORATED. INTERIOR DESIGNERS WEEP.');
@@ -686,13 +713,13 @@ function weekNews(){const p=P(),t=today(),m=monday(t),inWk=d=>!!d&&d>=m&&d<=t;
  if(st>=5)H.push(`HOT STREAK HITS ${st} DAYS, FIRE DEPARTMENT ON STANDBY`);
  if(bk===null||bk>14)H.push(bk===null?'IT DESK WARNS: NO BACKUP SAVE ON FILE. STATS TAB, ONE BUTTON.':`IT DESK WARNS: LAST BACKUP SAVE WAS ${bk} DAYS AGO`);
  if(!H.length)H.push('QUIET WEEK IN THE CITY. TOO QUIET.');
- return{m,t,jobs,sched,push,pull,holds,hustles,cash,gains,st,boss:boss.length,won:won.length,prs,H}}
+ return{m,t,jobs,sched,push,pull,holds,hustles,cash,gains,st,boss:boss.length,won:won.length,prs,rout,slAvg,slOn,proDays,sweeps,H}}
 function newsCard(){const n=weekNews();return`<div class="ban news"><span class="disp">The Weekly Grind</span><p class="head">${esc(n.H[0])}</p><div class="acts"><button class="btn" data-act="news">Read the paper</button><button class="btn alt" data-act="newsok">Got it</button></div></div>`}
 function showNews(){const n=weekNews(),ov=$('#ov'),row=(a,b)=>`<div class="nrow"><span>${a}</span><b>${b}</b></div>`;
  ov.innerHTML=`<div class="paper" role="dialog" aria-label="Weekly news report"><div class="mast"><span class="disp">The Weekly Grind</span><small>${pd(n.m).toLocaleDateString(undefined,{month:'short',day:'numeric'})} to ${pd(n.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · Price: one push-up</small></div>
  <div class="ticker" aria-hidden="true"><div>${n.H.map(esc).join(' &nbsp;•&nbsp; ')} &nbsp;•&nbsp; ${n.H.map(esc).join(' &nbsp;•&nbsp; ')}</div></div>
  <h1>${esc(n.H[0])}</h1>${n.H.slice(1,4).map(x=>`<p class="sub">${esc(x)}</p>`).join('')}
- <div class="nbox">${row('Jobs done',n.sched?n.jobs+' of '+n.sched:n.jobs)}${n.push?row('Push-ups',n.push):''}${n.pull?row('Pull-ups',n.pull):''}${n.holds?row('Hangs and holds',Math.round(n.holds/6)/10+' min'):''}${row('Errands cleared',n.hustles)}${row('Cash earned',money(n.cash))}${row('Hot Streak',plural(n.st,'day'))}${n.boss?row('Boss fights',n.won+' won of '+n.boss):''}${n.prs?row('New personal bests',n.prs):''}${n.gains.map(([k,v])=>row(k,(v>0?'+':'')+v)).join('')}</div>
+ <div class="nbox">${row('Jobs done',n.sched?n.jobs+' of '+n.sched:n.jobs)}${n.push?row('Push-ups',n.push):''}${n.pull?row('Pull-ups',n.pull):''}${n.holds?row('Hangs and holds',Math.round(n.holds/6)/10+' min'):''}${row('Errands cleared',n.hustles)}${n.rout?row('Upkeep routines',n.rout):''}${n.slAvg?row('Average sleep',Math.round(n.slAvg/6)/10+' h'):''}${n.slOn?row('Nights on time',n.slOn):''}${n.proDays?row('Protein goal days',n.proDays):''}${n.sweeps?row('Safehouse sweeps',n.sweeps):''}${row('Cash earned',money(n.cash))}${row('Hot Streak',plural(n.st,'day'))}${n.boss?row('Boss fights',n.won+' won of '+n.boss):''}${n.prs?row('New personal bests',n.prs):''}${n.gains.map(([k,v])=>row(k,(v>0?'+':'')+v)).join('')}</div>
  <div class="acts" style="justify-content:center"><button class="btn" data-act="closeov">Back to work</button></div></div>`;
  ov.hidden=false;tone(523,.15,'triangle',.12);setTimeout(()=>tone(784,.3,'triangle',.12),150)}
 
@@ -711,6 +738,9 @@ function scene(){const o=owns,tw=Math.min(6,bossWins());let g='';
  if(o('lamp'))g+=`<rect x="204" y="146" width="30" height="6" fill="#6d4333"/><rect x="208" y="152" width="4" height="18" fill="#6d4333"/><rect x="226" y="152" width="4" height="18" fill="#6d4333"/><path d="M213 146l2-30h8l2 30z" fill="#7b5cff"/><circle cx="219" cy="134" r="3" fill="#ff8a5c"/><circle cx="218" cy="124" r="2" fill="#ff8a5c"/><rect x="212" y="112" width="14" height="4" rx="2" fill="#444"/>`;
  if(o('tank'))g+=`<rect x="262" y="170" width="84" height="12" fill="#3a2a20"/><rect x="264" y="124" width="80" height="46" rx="4" fill="#7fd3ec" stroke="#2a1129" stroke-width="3"/><path d="M270 160q6-6 12 0t12 0" stroke="#3aa86b" stroke-width="3" fill="none"/><ellipse cx="290" cy="140" rx="7" ry="4" fill="#ff8a5c"/><path d="M297 140l5-4v8z" fill="#ff8a5c"/><ellipse cx="320" cy="152" rx="6" ry="3.5" fill="#ffc83d"/><path d="M314 152l-5-3v6z" fill="#ffc83d"/>`;
  if(o('bell'))g+=`<rect x="214" y="200" width="40" height="5" rx="2" fill="#d9a400"/><rect x="206" y="190" width="10" height="24" rx="3" fill="#ffc83d"/><rect x="252" y="190" width="10" height="24" rx="3" fill="#ffc83d"/><rect x="208" y="192" width="3" height="18" fill="#fff3b0"/>`;
+ const ml=messLvl();
+ if(ml>0)g+=`<path d="M84 206q8-10 18-4l10 2q4 6-4 8H90q-8 0-6-6z" fill="#5a7bd0"/><path d="M150 196l12-4 4 8 8 2-2 6-14-2z" fill="#f4f0ea" stroke="#b9aca0" stroke-width="1"/>`;
+ if(ml>1)g+=`<path d="M276 196h44l6 22h-56z" fill="#d9b382" stroke="#8a6238" stroke-width="2"/><path d="M286 200l18 2-12 12z" fill="#ffc83d"/><circle cx="293" cy="205" r="2" fill="#c0182f"/><path d="M34 214q14-18 30-6 12-2 10 10H36z" fill="#c06bff"/><path d="M0 0h34M0 0v34M0 0l26 26M22 0q-2 20-22 22M12 0q-1 11-12 12" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/><rect x="196" y="202" width="9" height="16" rx="2" fill="#5be3a4" transform="rotate(70 200 210)"/>`;
  return`<svg class="scene" viewBox="0 0 360 230" role="img" aria-label="Your safehouse"><defs><filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${g}</svg>`}
 const jobsIn=(a,b)=>sessions().filter(s=>s.date>=a&&s.date<=b&&(isMain(s.load)||s.load==='rec')).length;
 const propIncome=()=>PROPS.filter(x=>P().props.includes(x[0])).reduce((a,x)=>a+x[3],0);
@@ -720,7 +750,7 @@ function payProps(){const p=P();if(!p.props.length||!p.propPaid)return;const m=m
 function vEmpire(){const p=P(),wk=monday(today()),jw=jobsIn(wk,today()),inc=propIncome();
  const dItem=([id,n,pr,d])=>{const has=owns(id);return`<div class="er"><div class="eb"><b>${esc(n)}</b><small>${has?'In the safehouse':money(pr)} · ${esc(d)}</small></div>${has?'<span class="pill low">Owned</span>':`<button class="btn sm ${p.cash>=pr?'':'alt'}" data-act="decor" data-id="${id}" ${p.cash>=pr?'':'disabled'}>${buyArm==='d'+id?'Tap to confirm':'Buy'}</button>`}</div>`};
  const pItem=([id,n,pr,w])=>{const has=p.props.includes(id);return`<div class="er"><div class="eb"><b>${esc(n)}</b><small>${has?'Yours':money(pr)} · pays ${money(w)} a week</small></div>${has?'<span class="pill low">Owned</span>':`<button class="btn sm ${p.cash>=pr?'':'alt'}" data-act="prop" data-id="${id}" ${p.cash>=pr?'':'disabled'}>${buyArm==='p'+id?'Tap to confirm':'Buy'}</button>`}</div>`};
- return`<h2>Safehouse</h2><div class="card scenebox">${scene()}<p class="mut" style="margin:8px 0 0">${p.decor.length?plural(p.decor.length,'thing')+' of '+DECOR.length+' bought. Pure bragging rights.':'Just you and a sad couch. Spend some cash and make it yours.'}</p></div>
+ return`${shopTabs('empire')}<h2>Safehouse</h2><div class="card scenebox">${scene()}<p class="mut" style="margin:8px 0 0">${p.decor.length?plural(p.decor.length,'thing')+' of '+DECOR.length+' bought. Pure bragging rights.':'Just you and a sad couch. Spend some cash and make it yours.'}</p></div>
  <div class="card"><span class="mut">Decor · you have ${money(p.cash)}</span>${DECOR.map(dItem).join('')}</div>
  <h2>Properties</h2><p class="mut">Each property pays every Monday for the week before, if you did at least 2 jobs that week. A slow week just pays nothing. It never costs you.</p>
  ${p.propNote?`<div class="ban"><span class="disp">${p.propNote.paid?'Rent day':'Slow week'}</span><p>${p.propNote.paid?'Your properties paid '+money(p.propNote.paid)+(p.propNote.wks>1?' for '+plural(p.propNote.wks,'week'):'')+'.':''}${p.propNote.idle?' '+plural(p.propNote.idle,'week')+' had fewer than 2 jobs, so the tenants paid in excuses.':''}</p><div class="acts"><button class="btn alt" data-act="propok">Nice</button></div></div>`:''}
@@ -742,15 +772,95 @@ function spinWheel(){const p=P(),wk=monday(today());if(p.wheelWk===wk||p.cash<SP
  ov.hidden=false;let n=0;const tk=setInterval(()=>{tone(900+(n++%2)*200,.04,'square',.06)},140);
  const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;setTimeout(()=>{clearInterval(tk);$('#wres').style.visibility='visible';if(w[1]==='dud')tone(160,.5,'sawtooth',.12,90);else slam();const b=ov.querySelector('button');if(b)b.focus()},fast?50:3200)}
 
+/* ---------- upkeep: self care routines, sleep, protein, tidying, grooming ----------
+   Upkeep never pays cash. It raises Condition and counts as a day for the Hot Streak. */
+const nowH=()=>new Date().getHours();
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const upday=()=>{const t=today();return nowH()<5?addD(t,-1):t}; /* before 5 AM still counts as the night before */
+const uGet=d=>P().up[d]||{};
+function uSet(d,o){const p=P(),t=today();p.up=Object.fromEntries(Object.entries({...p.up,[d]:{...uGet(d),...o}}).filter(([k])=>diff(k,t)<70))}
+const upPass=d=>{const p=P();if(!p.passed.includes(d))p.passed=[...p.passed,d].slice(-200)};
+const hmMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const fmtT=s=>{const d=new Date();d.setHours(...s.split(':').map(Number),0,0);return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const bedLate=(bed,goal)=>((hmMin(bed)-hmMin(goal)+2160)%1440)-720; /* minutes after the goal, negative is early */
+const ROUT={m:['Morning prep','CLEAN GETAWAY','Out the door looking like a person with a plan.'],n:['Lights out','LIGHTS OUT','Crew is off the clock. Sleep is where the muscle gets made.']};
+const LOW=[['teeth','Brush teeth'],['water','Drink some water'],['vits','Take vitamins'],['any','5 minutes of anything']];
+const ZONES=['Kitchen counter and sink','Bathroom sink and mirror','Clothes off the floor','Desk or table','Fridge: toss the science experiments','Floor of your workout spot','Trash and recycling out','The chair with all the clothes on it'];
+const EVERY=[[7,'Weekly'],[14,'Every 2 weeks'],[30,'Monthly'],[42,'Every 6 weeks'],[90,'Every 3 months'],[182,'Every 6 months'],[365,'Yearly']];
+const weekUp=()=>{const m=monday(upday());return Object.entries(P().up).filter(([d])=>d>=m&&d<=upday())};
+function upCard(title,name,line,con){const ov=$('#ov');
+ ov.innerHTML=`<div class="passed" role="dialog" aria-label="${esc(name)} done"><h1>${title}</h1><div class="mname">${esc(name)}</div><div class="extra">Condition +${con}</div><div class="extra">Today counts for your Hot Streak</div><p>${esc(line)}</p><div class="acts" style="justify-content:center"><button class="btn" data-act="closeov">Continue</button></div></div>`;
+ ov.hidden=false;slam();ov.querySelector('button').focus()}
+function checkRout(r){const d=upday(),u=uGet(d),items=P().rout[r];
+ if(u[r+'Done']||!items.length||!items.every(i=>(u[r]||[]).includes(i.id)))return;
+ uSet(d,{[r+'Done']:true});bump('con',1);upPass(d);upCard(ROUT[r][1],ROUT[r][0],ROUT[r][2],1)}
+function upTick(r,id){const d=upday(),a=uGet(d)[r]||[],on=a.includes(id);uSet(d,{[r]:on?a.filter(x=>x!==id):[...a,id]});if(!on)tone(880,.08,'triangle',.12);
+ if(r==='low'){const u=uGet(d);if(!u.lowDone&&LOW.every(([k])=>u.low.includes(k))){uSet(d,{lowDone:true});bump('con',1);upPass(d);upCard('LAID LOW','Bare minimum, fully done','That is a full day. The job can wait, and nobody loses stats over it.',1)}}
+ else checkRout(r);saveP()}
+function lowStart(){const d=upday(),u=uGet(d),had=[...(u.m||[]),...(u.n||[])];uSet(d,{lowOn:true,low:LOW.map(x=>x[0]).filter(k=>had.includes(k)||(u.low||[]).includes(k))});saveP()}
+const lowCount=()=>Object.entries(P().up).filter(([d,u])=>u.lowOn&&diff(d,upday())<7).length;
+let slp=null;
+const slpDraft=()=>slp||(slp={bed:uGet(addD(upday(),-1)).bed||P().remind.bed,wake:nowH()<12?nowHM():'07:00'});
+function logSleep(){const p=P(),n=addD(upday(),-1),s=slpDraft(),mins=(hmMin(s.wake)-hmMin(s.bed)+1440)%1440;if(!mins)return;
+ const ok=bedLate(s.bed,p.remind.bed)<=15,u=uGet(n);uSet(n,{bed:s.bed,wake:s.wake,mins,slOk:ok,slPaid:u.slPaid||ok});if(ok&&!u.slPaid)bump('con',1);
+ const m=monday(n),nights=Object.entries(p.up).filter(([d,x])=>d>=m&&d<=addD(m,6)&&x.slOk).length;
+ if(nights>=5&&p.slWk!==m){p.slWk=m;bump('con',3);upCard('WELL RESTED','5 nights on time this week','Doc Patch checked your pulse twice. Suspiciously healthy.',3)}
+ slp=null;saveP()}
+const lastSweep=()=>P().sweeps[P().sweeps.length-1]||null;
+const messLvl=()=>{const n=diff(lastSweep()||P().upFrom,upday());return n>=7?2:n>=4?1:0};
+function sweep(){const p=P(),d=upday();if(lastSweep()===d){p.sweeps=p.sweeps.slice(0,-1);bump('con',-2)}else{p.sweeps=[...p.sweeps,d].slice(-60);bump('con',2);tone(660,.1,'triangle',.14)}saveP()}
+const freshDue=f=>!!f.last&&diff(f.last,upday())>=f.every;
+function freshDo(id){const f=P().fresh.find(x=>x.id===id),d=upday();if(!f)return;
+ if(f.last===d){f.last=f.prev||null;if(f.paid)bump('con',-2);f.paid=false}
+ else{f.paid=!f.last||diff(f.last,d)>=f.every/2;f.prev=f.last;f.last=d;if(f.paid)bump('con',2);tone(660,.1,'triangle',.14)}saveP()}
+function protein(n){const p=P(),d=upday(),u=uGet(d),v=Math.max(0,(u.pro||0)+n),hit=v>=p.proGoal&&!u.proPaid;uSet(d,{pro:v,proPaid:u.proPaid||hit});if(hit){bump('con',1);tone(784,.25,'triangle',.14)}saveP()}
+
+const tickRow=(r,id,n,on)=>`<button class="loot ${on?'got':''}" data-act="uptick" data-r="${r}" data-id="${esc(id)}" aria-pressed="${on}"><i></i><span>${esc(n)}</span></button>`;
+function routCard(r){const d=upday(),u=uGet(d),items=P().rout[r],got=u[r]||[],n=items.filter(i=>got.includes(i.id)).length;
+ return`<div class="card"><span class="mut">Upkeep · Doc Patch · ${u[r+'Done']?'Done':n+' of '+items.length}</span><h3>${ROUT[r][0]}</h3>${items.length?items.map(i=>tickRow(r,i.id,i.n,got.includes(i.id))).join(''):'<p class="mut">Nothing on this list yet. Add something below.</p>'}
+ ${r==='n'?`<div class="acts"><button class="btn teal sm" data-act="inbed">I'm in bed</button>${u.bed?`<span class="mut" style="align-self:center">Logged ${fmtT(u.bed)}. Phone down.</span>`:''}</div>`:''}</div>`}
+const editBox=r=>`<details class="how" data-how="ed-${r}" ${howOpen.has('ed-'+r)?'open':''}><summary>Edit ${ROUT[r][0]}</summary>${P().rout[r].map(i=>`<div class="er"><div class="eb" style="cursor:default">${esc(i.n)}</div><button class="pill low" data-act="routdel" data-r="${r}" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.n)}">Remove</button></div>`).join('')}
+ <div class="addrow" style="margin-top:8px"><input type="text" id="radd-${r}" placeholder="Add a step" aria-label="Add a step to ${ROUT[r][0]}" autocomplete="off"><button class="btn sm teal" data-act="routadd" data-r="${r}">Add</button></div></details>`;
+function sleepCard(){if(nowH()<5)return'';const u=uGet(addD(upday(),-1)),goal=P().remind.bed;
+ if(u.mins)return`<div class="card"><span class="mut">Safehouse check-in · last night</span><h3>${Math.floor(u.mins/60)} h ${u.mins%60} min</h3><p class="mut" style="margin:0">In bed ${fmtT(u.bed)}, up ${fmtT(u.wake)}. ${u.slOk?'On time.':'Goal was '+fmtT(goal)+'. Tonight is a new heist.'}</p><div class="acts"><button class="btn alt sm" data-act="slfix">Fix the times</button></div></div>`;
+ const s=slpDraft();return`<div class="card"><span class="mut">Safehouse check-in · last night</span><h3>How did you sleep?</h3><div class="addrow" style="margin-top:6px"><label style="flex:1" class="mut">In bed<input type="time" data-ch="slbed" value="${esc(s.bed)}"></label><label style="flex:1" class="mut">Got up<input type="time" data-ch="slwake" value="${esc(s.wake)}"></label></div><div class="acts"><button class="btn teal" data-act="sllog">Log sleep</button></div></div>`}
+function lowCard(){const u=uGet(upday()),got=u.low||[];
+ if(!u.lowOn)return`<div class="card"><span class="mut">Bad day button</span><h3>Rough day?</h3><p class="mut" style="margin:0">Shrink today to four tiny things. Do them and it counts as a full day: streak lit, no stats lost.</p><div class="acts"><button class="btn alt" data-act="lowon">Lay low today</button></div></div>`;
+ return`<div class="card"><span class="mut">Laying low · ${u.lowDone?'Done':got.length+' of '+LOW.length}</span><h3>${u.lowDone?'That was enough':'Just these four'}</h3>${LOW.map(([k,n])=>tickRow('low',k,n,got.includes(k))).join('')}<p class="mut" style="margin:6px 0 0">${u.lowDone?'Today is a full day. Go be horizontal.':'Everything else can wait until tomorrow.'}</p><div class="acts"><button class="btn alt sm" data-act="lowoff">Feeling better, show the full board</button></div></div>`}
+function docLine(){const p=P(),d=upday(),u=uGet(d),h=nowH(),night=h>=19||h<5,y=uGet(addD(d,-1)),seed=d+(night?'n':'m');
+ if(lowCount()>=3)return'A few heavy days this week. No lecture. Tell someone you like how it is going. That is medicine too.';
+ if(u.lowOn)return u.lowDone?'You did the minimum on a bad day. That is the hard version. Rest.':'Laying low is not skipping, it is repairs. Four small things, then couch.';
+ if(night&&!u.nDone)return pick(['Teeth. Face. Bed. In that order. I went to school for this. Briefly.',`Bedtime is ${fmtT(p.remind.bed)}. Your phone can sleep on the charger like an adult.`,'Your teeth called. They feel ignored.'],seed);
+ if(!night&&!u.mDone&&h<14)return pick(['Morning. Teeth, vitamins, water, face. Then you may be interesting.','Water. Now. You are basically jerky.','Sunscreen. The sun is not your friend, it is a rival crew.'],seed);
+ if(y.mins&&y.mins<360)return'Under 6 hours last night. Muscle gets built while you sleep, so go get some.';
+ if(messLvl()===2)return'I saw your safehouse. I have worked in cleaner alleys. Ten minutes, one spot.';
+ if(p.fresh.some(freshDue))return'Something on your Fresh fit list is due: '+p.fresh.find(freshDue).n.toLowerCase()+'.';
+ if(p.stats.con>=80)return'Condition is excellent. I have nothing to sell you. Rude.';
+ return pick(['Vitals look fine. I checked by squinting.','You look less terrible than usual. That is a medical term.','Keep the upkeep up. That is the whole prescription.'],seed)}
+function vUpkeep(){const p=P(),d=upday(),u=uGet(d),pro=u.pro||0,ls=lastSweep(),wk=monday(d),sw=p.sweeps.filter(x=>x>=wk).length,nights=weekUp().filter(([,x])=>x.slOk).length,night=nowH()>=16||nowH()<5;
+ const fr=p.fresh.slice().sort((a,b)=>(a.last?diff(d,addD(a.last,a.every)):9999)-(b.last?diff(d,addD(b.last,b.every)):9999));
+ const row=f=>{const nx=f.last?addD(f.last,f.every):null,did=f.last===d;return`<div class="er"><div class="eb" style="cursor:default"><b>${esc(f.n)}</b><small>${(EVERY.find(x=>x[0]===f.every)||[0,'Every '+f.every+' days'])[1]} · ${did?'done today':!nx?'tap Done next time you do it':nx<=d?'<span class="heat">due now</span>':'next '+lowDue(nx)}</small></div><button class="btn sm ${did?'alt':'teal'}" data-act="fresh" data-id="${esc(f.id)}">${did?'Undo':'Done'}</button></div>`};
+ return`<h2>Upkeep</h2>${sms('doc','Doc Patch',esc(docLine()))}
+ <div class="card"><div class="srow" style="margin:0"><span>Condition</span><div class="bar"><i style="width:${p.stats.con}%"></i></div><span>${p.stats.con}</span></div><p class="mut" style="margin:8px 0 0">Upkeep raises Condition and keeps your Hot Streak lit. It never pays cash. A day with no routine finished drops Condition a little.</p></div>
+ ${night?routCard('n')+routCard('m'):routCard('m')+routCard('n')}
+ <h2>Sleep</h2>${sleepCard()}<div class="card"><div class="addrow" style="align-items:center"><label for="bedt" style="flex:1">Bedtime goal</label><input type="time" id="bedt" data-ch="bedtime" value="${esc(p.remind.bed)}" style="max-width:9em"></div><p class="mut" style="margin:8px 0 0">${plural(nights,'night')} on time this week. Hit 5 for Condition +3.</p></div>
+ <h2>Clean place</h2><div class="card"><span class="mut">Safehouse sweep · ${sw} of 2 this week</span><h3>10 minutes: ${esc(pick(ZONES,'z'+d))}</h3><p class="mut" style="margin:0">${ls?'Last sweep: '+fmtDue(ls).toLowerCase()+'.':'No sweeps yet.'} ${['Your safehouse is looking sharp.','Your safehouse is getting a little lived-in.','Your safehouse is a mess. Go look at it in Empire.'][messLvl()]}</p><div class="acts"><button class="btn ${ls===d?'alt':'teal'}" data-act="sweep">${ls===d?'Undo today\'s sweep':'Swept it'}</button></div></div>
+ <h2>Fresh fit</h2><p class="mut">Grooming and laundry that comes back around on its own.</p><div class="card">${fr.length?fr.map(row).join(''):'<p class="mut" style="margin:0">Nothing here. Add something below.</p>'}
+ <details class="how" data-how="ed-f" ${howOpen.has('ed-f')?'open':''}><summary>Edit Fresh fit</summary>${p.fresh.map(f=>`<div class="er"><div class="eb" style="cursor:default">${esc(f.n)}</div><button class="pill low" data-act="freshdel" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.n)}">Remove</button></div>`).join('')}
+ <div class="addrow" style="margin-top:8px;flex-wrap:wrap"><input type="text" id="fadd" style="flex-basis:100%" placeholder="Trim beard, face mask, brows" aria-label="Add to Fresh fit" autocomplete="off"><select id="fevery" aria-label="How often" style="flex:1">${EVERY.map(([n,l])=>`<option value="${n}">${l}</option>`).join('')}</select><button class="btn sm teal" data-act="freshadd">Add</button></div></details></div>
+ <h2>Supply run</h2><div class="card"><span class="mut">Protein servings today</span><div class="step"><button data-act="pro" data-n="-1" aria-label="One less protein serving">−</button><span class="val">${pro}</span><button data-act="pro" data-n="1" aria-label="One more protein serving">+</button><span class="mut">of ${p.proGoal}${pro>=p.proGoal?'. Fully stocked.':''}</span></div><p class="mut" style="margin:0">One tap per palm-size portion: eggs, chicken, fish, tofu, beans, yogurt. No calorie math.</p>
+ <div class="chips" role="group" aria-label="Daily protein goal">${[3,4,5,6].map(n=>`<button class="chip ${p.proGoal===n?'on':''}" data-act="progoal" data-n="${n}">Goal ${n}</button>`).join('')}</div></div>
+ <h2>Change the routines</h2><div class="card">${editBox('m')}${editBox('n')}</div>`}
+
 function render(){const p=P();
  $('#cash').textContent=money(p.cash);$('#rank').textContent=RANKS[rankOf(p.rep)][1];
  const f=flames();$('#flames').innerHTML=[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<=f?'on':''}">${FLAME}</svg>`).join('')+`<span style="margin-left:6px">${f>=5?'x1.5 cash':'Hot Streak'}</span>`;
  document.documentElement.dataset.skin=p.skin||'sunset';const sk=SKINS[p.skin]||SKINS.sunset;$('.top').style.background='linear-gradient(160deg,'+sk[1]+')';
  const v=W&&view==='run'?'run':view;
- $('#main').innerHTML=v==='run'?vRun():v==='jobs'?vJobs():v==='hustles'?vHustles():v==='stats'?vStats():v==='market'?vMarket():v==='empire'?vEmpire():vBoard();
- document.querySelectorAll('.dock a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+ $('#main').innerHTML=v==='run'?vRun():v==='jobs'?vJobs():v==='hustles'?vHustles():v==='stats'?vStats():v==='market'?vMarket():v==='empire'?vEmpire():v==='upkeep'?vUpkeep():vBoard();
+ document.querySelectorAll('.dock a').forEach(a=>a.classList.toggle('on',a.dataset.v===(view==='empire'?'market':view)));
 }
-function route(){const h=location.hash.slice(1);view=['board','jobs','hustles','market','empire','stats'].includes(h)?h:'board';render();scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=['board','upkeep','jobs','hustles','market','empire','stats'].includes(h)?h:'board';render();scrollTo(0,0)}
 
 /* ---------- actions ---------- */
 function startJob(k){W={load:k,orig:k,stage:k==='walk'?'run':'sore',sore:{},sets:{},inp:{},ix:0,note:'',t0:Date.now()};if(k==='walk')W.sore={legs:1,arms:1,core:1};saveW();view='run';render();scrollTo(0,0)}
@@ -808,6 +918,21 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'holdstop':{clearInterval(holdT);const v=Math.round((Date.now()-hold.t0)/1000);hold=null;logSet(e,v);return}
  case'finish':finish();return;
  case'enc':{const x=encToday();P().enc={[today()]:true};award({title:'Random encounter: '+x[0],base:100,stat:{[x[1]]:2},rep:20,stars:2,extra:[]});render();return}
+ case'uptick':upTick(b.dataset.r,id);break;
+ case'inbed':uSet(upday(),{bed:nowHM()});saveP();break;
+ case'sllog':logSleep();break;
+ case'slfix':{const n=addD(upday(),-1),u=uGet(n);slp={bed:u.bed,wake:u.wake};uSet(n,{mins:null,slOk:false});saveP();break}
+ case'sweep':sweep();break;
+ case'fresh':freshDo(id);break;
+ case'freshdel':P().fresh=P().fresh.filter(f=>f.id!==id);saveP();break;
+ case'freshadd':{const n=$('#fadd').value.trim();if(!n)return;P().fresh=[...P().fresh,{id:'f_'+rid(),n,every:+$('#fevery').value,last:null}];saveP();break}
+ case'routdel':{const r=b.dataset.r;P().rout={...P().rout,[r]:P().rout[r].filter(i=>i.id!==id)};checkRout(r);saveP();break}
+ case'routadd':{const r=b.dataset.r,n=$('#radd-'+r).value.trim();if(!n)return;P().rout={...P().rout,[r]:[...P().rout[r],{id:'r_'+rid(),n}]};saveP();break}
+ case'pro':protein(+b.dataset.n);break;
+ case'progoal':P().proGoal=+b.dataset.n;protein(0);break;
+ case'lowon':lowStart();render();scrollTo(0,0);return;
+ case'lowoff':uSet(upday(),{lowOn:false});saveP();break;
+ case'upping':P().remind={...P().remind,up:!P().remind.up};saveP();break;
  case'unfumble':P().fumble=null;saveP();render();return;
  case'edone':completeErrand(id);return;
  case'eopen':openId=openId===id?null:id;render();return;
@@ -843,10 +968,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
 document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='note'&&W){W.note=t.value;saveW()}
  if(t.id==='addin'){const r=parse(t.value),p=$('#prev');if(p)p.textContent=t.value.trim()?`${r.title||'…'} · due ${fmtDue(r.due).toLowerCase()} · ${PRI[r.pri][0]} · ${money(PRI[r.pri][1]+r.items.length*10)}${r.rec?' · '+(r.rec==='w'?'weekly':'monthly'):''}${r.items.length?' · '+plural(r.items.length,'loot item'):''}`:'Try "groceries tomorrow: eggs, rice, spinach", "pay rent monthly hot", or "return package by sat".'}});
-document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;if(ev.target.id==='mkn'||ev.target.id==='mkp'){const b=document.querySelector('[data-act=mkadd]');if(b)b.click()}if(ev.target.id==='addin')addErrand();if(ev.target.id==='lootin'){const b=document.querySelector('[data-act=lootadd]');if(b)b.click()}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;if(ev.target.id==='mkn'||ev.target.id==='mkp'){const b=document.querySelector('[data-act=mkadd]');if(b)b.click()}if(ev.target.id==='addin')addErrand();if(ev.target.id==='fadd'){const b=document.querySelector('[data-act=freshadd]');if(b)b.click()}if(ev.target.id.startsWith('radd-')){const b=ev.target.parentElement.querySelector('[data-act=routadd]');if(b)b.click()}if(ev.target.id==='lootin'){const b=document.querySelector('[data-act=lootadd]');if(b)b.click()}});
 document.addEventListener('change',ev=>{const t=ev.target;
  if(t.id==='impf'&&t.files&&t.files[0]){readImport(t.files[0]);t.value='';return}
- if((t.dataset.ch==='rtime'||t.dataset.ch==='etime')&&t.value){P().remind={...P().remind,[t.dataset.ch==='rtime'?'time':'err']:t.value};saveP();render();return}
+ if((t.dataset.ch==='slbed'||t.dataset.ch==='slwake')&&t.value){slpDraft()[t.dataset.ch==='slbed'?'bed':'wake']=t.value;return}
+ const rk={rtime:'time',etime:'err',mtime:'morn',bedtime:'bed'}[t.dataset.ch];
+ if(rk&&t.value){P().remind={...P().remind,[rk]:t.value};saveP();render();return}
  if(t.dataset.ch==='start'&&t.value){const p=P(),v=t.value;if(v!==p.start){p.chapter=1;p.chapAt=null;p.cut=null;p.finalTest=null;p.legend=0}p.start=v;if(v>today())p.last={str:v,sta:v,flx:v};if(p.decayed<v&&v<=today())p.decayed=v;p.fumble=null;saveP();render();return}
  const x=S.errands[t.dataset.id];if(!x)return;
  if(t.dataset.ch==='edue'&&t.value){x.due=t.value;put(x);render()}

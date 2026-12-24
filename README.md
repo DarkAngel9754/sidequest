@@ -1,6 +1,8 @@
 # Side Hustle
 
-A goofy side-quest tracker for home workouts and errands. Jobs, side hustles, random encounters, fake cash, a Hot Streak and a Mission Passed screen.
+A goofy side-quest tracker for home workouts, errands and self care. Jobs, side hustles, random encounters, fake cash, a Hot Streak and a Mission Passed screen.
+
+The Upkeep tab holds the self care side: morning and bedtime routines, sleep, a 10 minute tidy, grooming on a cooldown, and protein servings. Upkeep never pays cash. It raises the Condition stat and counts as a day for the Hot Streak. The bad day button on the Board shrinks a day to four small things and protects your stats.
 
 It's a plain installable web app (PWA): `index.html` holds everything, `sw.js` makes it work offline, and `manifest.webmanifest` lets Android install it. Progress is saved in the browser on your phone.
 
@@ -16,7 +18,7 @@ Download link that always points at the newest build:
 https://github.com/DarkAngel9754/sidequest/releases/latest/download/side-hustle.apk
 
 What the app adds over the website version:
-- Real phone notifications on job days and for errands, at the reminder times set in the app.
+- Real phone notifications on job days, for morning and bedtime routines, and for errands, at the reminder times set in the app.
 - Saving a backup or the calendar file opens Android's share sheet (Drive, Files, email, Calendar).
 - Works fully offline; the web files ship inside the APK.
 

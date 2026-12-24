@@ -2,7 +2,7 @@
    It doesn't touch the app's code; it watches from the outside:
    - File saves (backup save, calendar file) open Android's share sheet, so the file can
      go to Drive, Files, email, or straight into a calendar app.
-   - Real phone notifications for job days and errands, at the reminder times set in the
+   - Real phone notifications for job days, upkeep routines and errands, at the reminder times set in the
      app, read from the progress the app keeps on the phone. */
 (function(){
   var C=window.Capacitor;
@@ -36,6 +36,21 @@
     (p.days||[]).forEach(function(d,i){
       list.push({id:100+d,title:'Side Hustle: job day',body:JOBS[i%JOBS.length],
         schedule:{on:{weekday:d+1,hour:jt.hour,minute:jt.minute},allowWhileIdle:true}});
+    });
+    /* Upkeep: single pings for the next 14 days, so a routine that's already done stays quiet */
+    if(r.up!==false)[['m','morn','08:00','Morning prep',0],['n','bed','23:00','Lights out',-30]].forEach(function(x,j){
+      var tm=hm(r[x[1]],x[2]),items=((p.rout||{})[x[0]]||[]).map(function(i){return i.n});
+      if(!items.length)return;
+      for(var i=-1;i<14;i++){
+        var day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()+i);
+        var key=day.getFullYear()+'-'+pad(day.getMonth()+1)+'-'+pad(day.getDate()),u=(p.up||{})[key]||{};
+        if(u[x[0]+'Done']||u.lowOn)continue;
+        /* a bedtime after midnight belongs to the night before */
+        var at=new Date(day);at.setHours(tm.hour+(x[0]==='n'&&tm.hour<5?24:0),tm.minute+x[4],0,0);
+        if(at.getTime()<=now)continue;
+        list.push({id:300+j*20+i+1,title:'Side Hustle: '+x[3],body:'Doc Patch: '+items.join(', ')+'.',
+          schedule:{at:at,allowWhileIdle:true}});
+      }
     });
     var errs=Object.keys(s.errands||{}).map(function(k){return s.errands[k]})
       .filter(function(e){return e&&!e.done&&e.due&&e.due>=t})
